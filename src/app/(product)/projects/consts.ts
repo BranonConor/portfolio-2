@@ -44,7 +44,7 @@ export const designSystemsProjects = [
 ];
 export const a11yProjects = [
   {
-    title: "INCLUSION.md 🧡 - Building Better w/ AI",
+    title: "INCLUSION.md 💜 - Building Better w/ AI",
     category: ["Side Projects", "A11y"],
     image: "/projects/inclusion-md/cover.png",
     link: "/projects/posts/inclusion-md",
@@ -137,17 +137,16 @@ export const showcaseItems = [
     title: "ListRocket",
     description: "Collaborative event planning app",
     link: "https://listrocket.app",
-    icon: "/listrocket.svg",
-    iconBg:
-      "linear-gradient(135deg, rgba(99, 102, 241, 0.8) 0%, rgba(168, 85, 247, 0.8) 100%)",
-    iconFilter: "brightness(0) invert(1)",
+    icon: "/listrocket-glass-rocket.png",
+    iconSize: "26px",
+    iconBg: "#0b0b0b",
     tag: "Live",
   },
   {
     title: "INCLUSION.md",
     description: "Context for inclusive AI design",
     link: "https://github.com/BranonConor/inclusion.md",
-    emoji: "🧡",
+    emoji: "💜",
     iconBg: "#000000",
     tag: "Live",
   },

@@ -181,7 +181,6 @@ export default function Projects() {
                         boxSize={"iconSize" in item ? item.iconSize : "18px"}
                         objectFit="contain"
                         borderRadius="3px"
-                        filter={"iconFilter" in item ? item.iconFilter : undefined}
                       />
                     )}
                   </Box>
