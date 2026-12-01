@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CARTRIDGES } from "./cartridges";
 
 const SITE_NAME = "Branon Eusebio";
 const SITE_URL = "https://branon.dev";
@@ -24,7 +25,18 @@ export function buildPageMetadata({
     description
   )}&path=${encodeURIComponent(routePath)}`;
 
+  const cartridge = CARTRIDGES.find(
+    ({ href }) => routePath === href || routePath.startsWith(`${href}/`)
+  );
+  const icon = cartridge?.art.replace(/\.svg$/, ".png");
+
   return {
+    ...(icon && {
+      icons: {
+        icon: [{ url: `/icons/cartridges/${icon}`, type: "image/png", sizes: "32x32" }],
+        apple: "/apple-touch-icon.png",
+      },
+    }),
     title: fullTitle,
     description,
     alternates: { canonical: url },
