@@ -118,7 +118,7 @@ const UDEMY_ICON_BG = "#ffffff";
 export const showcaseItems = [
   {
     title: "AgentCorp",
-    description: "A virtual office for AI coding agents",
+    description: "Virtual office for copilot agents",
     link: "https://github.com/BranonConor/agentcorp",
     icon: "/logos/github.svg",
     iconSize: "30px",
