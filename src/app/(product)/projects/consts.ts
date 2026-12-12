@@ -117,13 +117,13 @@ const UDEMY_ICON_BG = "#ffffff";
 
 export const showcaseItems = [
   {
-    title: "Scramb",
-    description: "Global daily word puzzle game",
-    link: "https://www.scramb.io/",
-    icon: "/scramb-egg.svg",
-    iconSize: "20px",
-    iconBg: "#f9cb80",
-    tag: "Live",
+    title: "AgentCorp",
+    description: "A virtual office for AI coding agents",
+    link: "https://github.com/BranonConor/agentcorp",
+    icon: "/logos/github.svg",
+    iconSize: "30px",
+    iconBg: "#ffffff",
+    tag: "GitHub",
   },
   {
     title: "Thesis",
@@ -131,6 +131,14 @@ export const showcaseItems = [
     link: "https://thesis.social",
     icon: "/thesis.png",
     iconBg: "#2b2b2b",
+    tag: "Live",
+  },
+  {
+    title: "INCLUSION.md",
+    description: "Context for inclusive AI design",
+    link: "https://github.com/BranonConor/inclusion.md",
+    emoji: "💜",
+    iconBg: "#000000",
     tag: "Live",
   },
   {
@@ -143,11 +151,12 @@ export const showcaseItems = [
     tag: "Live",
   },
   {
-    title: "INCLUSION.md",
-    description: "Context for inclusive AI design",
-    link: "https://github.com/BranonConor/inclusion.md",
-    emoji: "💜",
-    iconBg: "#000000",
+    title: "Scramb",
+    description: "Global daily word puzzle game",
+    link: "https://www.scramb.io/",
+    icon: "/scramb-egg.svg",
+    iconSize: "20px",
+    iconBg: "#f9cb80",
     tag: "Live",
   },
   {
