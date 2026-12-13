@@ -1,5 +1,11 @@
 export const publicSpeaking = [
   {
+    title: "Shipping Relentlessly @ GitHub LGTM'27",
+    category: "Public Speaking",
+    link: "/engagements/posts/shipping-relentlessly",
+    date: "Dec 2026",
+  },
+  {
     title: "Superhuman Strength, Human Touch @ AWS Design Summit",
     category: "Public Speaking",
     link: "/engagements/posts/aws-design-summit-human-touch",

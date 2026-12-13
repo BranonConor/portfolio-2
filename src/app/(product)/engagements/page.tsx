@@ -37,7 +37,7 @@ export default function Engagements() {
           <Box p={5} pb={3} borderBottom="2px solid" borderBottomColor="brand.border">
             <PageHeading
               title="Engagements"
-              subtitle="Showing up for the community."
+              subtitle="Talks, panels, and community involvement"
             />
           </Box>
 

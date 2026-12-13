@@ -1,0 +1,151 @@
+import { buildPageMetadata } from "@/lib/pageMetadata";
+import HeroStrip from "@/components/blog/HeroStrip";
+import TalkFigure from "./TalkFigure";
+import styles from "./story.module.css";
+
+export const title = "Shipping Relentlessly @ GitHub LGTM'27";
+export const description = "How agentic development helped me standardize GitHub security alerts, and what designers can learn about owning production UI quality.";
+
+export const metadata = buildPageMetadata({
+  title,
+  description,
+  path: "/engagements/posts/shipping-relentlessly",
+});
+
+<HeroStrip title={title} subtitle={description} date="Dec 2026" category="Public Speaking" />
+
+<article className={styles.story}>
+
+<TalkFigure
+  name="lightning-talk"
+  alt="An audience seated in front of the lightning talk stage at GitHub LGTM’27"
+  caption="Lightning talks at GitHub LGTM’27."
+  priority
+/>
+
+At GitHub's internal design x AI conference, LGTM’27, I gave a talk about a big shift happening in product design: with agentic development, designers can own the quality of production UI like never before. If you know what good looks and feels like, you can step further into your design engineer power and carry more of that judgment all the way into the product.
+
+As a design engineer myself at GitHub, I spent the last year leading a massive standardization effort across GitHub security alerts. We shipped hundreds of changes, crossed product and technical boundaries, and kept the work moving alongside other priorities. This talk  @ LGTM was about the practical lessons that gave me the confidence to keep shipping. I hope they give you some confidence to do it, too.
+
+# Three products, one primitive
+
+Secret Scanning, Code Scanning, and Dependabot grew up separately. Each team made reasonable decisions for its own product. Over time, we ended up with different headers, dismissal flows, filters, and timelines. From a customer’s perspective, all three experiences start with the same thing: GitHub has found something that you might want to pay attention to. The details page is that primitive - and 3 similar-but-different takes on that same experience dilute the user's ability to remediate and triage effectively.
+
+<TalkFigure
+  name="landscape"
+  alt="Overlapping screenshots of Secret Scanning, Dependabot, and Code Scanning showing three different alert detail layouts"
+  caption="From the deck: the three alert detail pages before standardization."
+/>
+
+# One shared alert experience, shipped in slices
+
+Security has bigger ambitions for what findings can become, but customers should not have to wait for the full vision before the experience in front of them gets better. I redesigned a shared alert detail page experience and we componentized it + migrated it into production piece by piece: header, metadata sidebar, dismissal dialog, and timeline.
+
+<TalkFigure
+  name="dismissals"
+  alt="Before-and-after examples showing three security alert dismissal experiences converging on one shared dialog pattern"
+  caption="From the deck: one shared dismissal dialog, with reasons that still fit each alert type."
+  lightBackground
+  width={2047}
+  height={1423}
+/>
+
+The dismissal flow makes the unification especially visible. The reasons still needed to fit each alert type, but the structure, language, and interaction could feel like one GitHub. Customers got a more coherent experience now. We got one codebase to improve instead of three, plus patterns sturdy enough to carry into whatever came next.
+
+<TalkFigure
+  name="on-stage"
+  alt="Branon beside a slide showing an example of the alert UI work"
+  caption="Walking through more of the alert UI work on stage."
+/>
+
+This initiative was about experiential patterns, not just visual cleanup. Metadata structure changes how quickly someone can scan an alert, orient themselves, understand its severity, status, and context, then decide what to do next. Standardizing those patterns made each alert experience more coherent and the information easier to act on.
+
+# Steer the course as much as possible
+
+Shipping this much did not mean saying yes to everything. It meant protecting the next useful slice. We deferred migrations when they pulled us away from the work in front of us, then brought some back as the project evolved. Scope was not a one-time decision; it was something we kept steering.
+
+I borrowed a line from the Zen of GitHub for this part of the talk: **“Anything added dilutes everything else.”** That became a principle not just for the experience, but for the process of shipping it.
+
+# Turn a blocker into a review
+
+Blockers are not what they used to be. When Agustin and I hit a change that reached into unfamiliar backend code, an agent could help us trace the implementation, learn the missing pieces, and get a first pass into a pull request. Instead of waiting for an engineering partner to unblock us, we could show up with something concrete to review.
+
+That is not about working around people. It is about bringing more to the conversation. Our partners could react to the approach, point out what we missed, and help us get it over the line. The conversation could start with a diff.
+
+<div className={styles.pair}>
+  <TalkFigure
+    name="blockers-to-review"
+    alt="Branon gesturing toward the slide that reads Turn a blocker into a review"
+    caption="Turn a blocker into a review."
+    paired
+  />
+  <TalkFigure
+    name="tools-for-the-crew"
+    alt="Branon presenting a slide about monorepo skills and other tools for shipping changes"
+    caption="Tools that help more people get a local environment running and make a first pass."
+    paired
+  />
+</div>
+
+# Keep it logically awesome
+
+Agustin and I opened **230+ PRs** during the production phase. By the time of the talk, roughly **15–20 core security UIs** had moved onto shared components, most from Rails to React. We built those changes for reuse: one implementation shared across products, one place to make the next improvement. Some of the work fed back into Primer, and other components were being generalized for wider GitHub surfaces.
+
+Alongside that production work, I was working with staff designers as the design engineering DRI on a new security experience vision that I cannot fully discuss yet. Agentic workflows let broad quality and vision work keep moving in the background while primary work heads to production. That groundwork means the next idea can start further ahead.
+
+We also saw an early signal of what the shared patterns could mean for customers. After a new Secret Scanning feature using our metadata table pattern became generally available, the first roughly 2% of leaked secrets were cleaned up in **about three days, down from about thirty**. Remediation was also **roughly 1.5–2× as likely** at 30, 90, and 180 days. The shared pattern was not the whole story, but it gave the team a concrete outcome to watch beyond the UI itself.
+
+# Don’t wait: choose your voyage
+
+My challenge at the end of the talk was simple: the next time you spot a UI problem, try to fix it yourself.
+
+Pick something you have been waiting on. Cut to the next useful slice. Unblock with an agent, then review with a person. Build it once so everyone can benefit. And keep strengthening the context engineering around your development environment so agentic work becomes easier to start and more trustworthy to review.
+
+<div className={styles.pair}>
+  <TalkFigure
+    name="choose-your-voyage"
+    alt="Branon presenting the closing checklist for choosing the next useful change"
+    caption="The closing checklist: pick a slice, get it reviewed, and build for reuse."
+    paired
+  />
+  <TalkFigure
+    name="ship-relentlessly"
+    alt="The final Ship relentlessly slide projected next to Branon"
+    caption="The last slide of the lightning talk."
+    paired
+  />
+</div>
+
+That can look like the monorepo skills I have been building, Daniel Fosco [@dfosco](https://github.com/dfosco)’s **good-morning** CLI tool, or a purpose-built migration agent: practical tools that help people get a working environment, understand the code around a change, and make a credible first pass.
+
+You already know what good looks like. Give your agents better context, bring your collaborators a real diff, and go ship things. Then ship the next thing. **Ship relentlessly.**
+
+# The crew behind the work
+
+Agustin Diaz was an incredible “partner in crime” in bringing this work to life in production. Across hundreds of PRs, he helped turn the shared patterns into working product and keep a long migration moving. This was always a broader crew effort, with designers, engineers, and virtually all of Design Engineering contributing along the way.
+
+My design leaders sponsored and supported the project, too. Thank you [@kurriwurst](https://github.com/kurriwurst) and [@glorialangreo](https://github.com/glorialangreo) for backing the work and giving us room to pursue this level of product quality alongside everything else.
+
+<TalkFigure
+  name="design-contributors"
+  extension="png"
+  alt="Talk deck slide crediting Branon as design DRI and contributors @dfosco, @connienguyen, @tassia-sp, @catulii, @kinaj, @gabrielhl, @iamsilesc, @kurriwurst, @erinhav, @carlincherry, @jf205, @heyamie, and @martagodoy"
+  caption="The design contributors credited in the talk deck, alongside many more."
+  width={1440}
+  height={810}
+  scrollable
+/>
+
+<TalkFigure
+  name="production-contributors"
+  extension="png"
+  alt="Talk deck slide crediting production DRIs @branonconor and @hiroagustin, with contributors @dfosco, @janmaarten-a11y, @gabrielhl, @kinaj, @jeffwidman, @jasonvhir, and @koesie10"
+  caption="The production contributors credited in the talk deck, plus virtually all of Design Engineering and many more."
+  width={1440}
+  height={960}
+  scrollable
+/>
+
+See you at the next LGTM design conference!
+
+</article>
