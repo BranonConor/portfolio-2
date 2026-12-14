@@ -23,10 +23,14 @@ import { ThemeModeButton } from "../ThemeModeButton";
 import { ThemeLogo } from "../ThemeLogo";
 import { SCREEN_BG, REVERSE_BOOT_STORAGE_KEY, PIXEL_CURSOR, PAPER_BG_SX } from "@/lib/consoleTheme";
 import { CARTRIDGES } from "@/lib/cartridges";
-import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/siteIdentity";
+import { SITE_NAME } from "@/lib/siteIdentity";
 
 const NAME = "BRANON EUSEBIO";
 const BASE_ROLE = "DESIGN ENGINEER";
+const DESKTOP_LIST_FALLBACK_LEFT =
+  "calc(34vw + min(21.65vh, 189.35px) + 48px)";
+const COMPACT_DESKTOP_LIST_FALLBACK_LEFT =
+  "calc(34vw + min(21.65vh, 189.35px) + 48px - 120px)";
 
 // SCREEN_BG (imported above) is the console screen's own background color
 // (sampled from console-shell.svg) — used once the boot logo takes over so
@@ -576,19 +580,7 @@ export function BootIntro() {
           borderRadius: "3px",
         }}
       >
-        <Flex flexDirection="column" alignItems="flex-start" gap="2px">
-          <ThemeLogo />
-          <Text
-            as="span"
-            className={proseFont.className}
-            color="brand.textMuted"
-            fontSize={["6px", "8px"]}
-            lineHeight="1"
-            whiteSpace="nowrap"
-          >
-            {SITE_NAME} · {SITE_DESCRIPTION}
-          </Text>
-        </Flex>
+        <ThemeLogo />
       </Box>
       <Flex
         position="fixed"
@@ -749,7 +741,6 @@ export function BootIntro() {
               pointerEvents="none"
             >
               <Box
-                position="relative"
                 flex="0 0 auto"
                 width={
                   isFullWidthMobile
@@ -759,6 +750,19 @@ export function BootIntro() {
                       : ["100%", "420px", "380px"]
                 }
                 maxWidth={isFullWidthMobile ? "100%" : "420px"}
+                sx={{
+                  position: "relative",
+                  "@media screen and (min-width: 48em)": {
+                    position: "absolute",
+                    left: DESKTOP_LIST_FALLBACK_LEFT,
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                  },
+                  "@media screen and (min-width: 48em) and (max-width: 1170px)": {
+                    left: COMPACT_DESKTOP_LIST_FALLBACK_LEFT,
+                    top: "calc(50% + 60px)",
+                  },
+                }}
                 style={
                   isFullWidthMobile
                     ? {
