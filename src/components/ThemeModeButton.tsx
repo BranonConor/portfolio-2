@@ -1,7 +1,8 @@
 "use client";
 
 import { MoonIcon, SunIcon } from "@chakra-ui/icons";
-import { Box, useColorMode } from "@chakra-ui/react";
+import { useColorMode } from "@chakra-ui/react";
+import { HardwareControlButton } from "./HardwareControlButton";
 
 type ThemeModeButtonProps = {
   accentColor: string;
@@ -13,39 +14,17 @@ export function ThemeModeButton({ accentColor }: ThemeModeButtonProps) {
   const targetMode = isDark ? "light" : "dark";
 
   return (
-    <Box
-      as="button"
+    <HardwareControlButton
       type="button"
+      accentColor={accentColor}
+      active={isDark}
+      showStatusIndicator={false}
       onClick={toggleColorMode}
       aria-pressed={isDark}
       aria-label={`Switch to ${targetMode} mode`}
       title={`Switch to ${targetMode} mode`}
-      display="flex"
-      alignItems="center"
-      justifyContent="center"
-      width="30px"
-      height="30px"
-      flexShrink={0}
-      color="brand.text"
-      bg={`${accentColor}20`}
-      backdropFilter="blur(10px) saturate(130%)"
-      sx={{
-        WebkitBackdropFilter: "blur(10px) saturate(130%)",
-        "@media (prefers-reduced-motion: reduce)": { transition: "none" },
-      }}
-      border="2px solid"
-      borderColor={`${accentColor}50`}
-      borderRadius="10px"
-      cursor="pointer"
-      _hover={{ borderColor: accentColor, bg: `${accentColor}2b` }}
-      _focusVisible={{
-        outline: "2px solid",
-        outlineColor: accentColor,
-        outlineOffset: "2px",
-      }}
-      transition="0.15s ease all"
     >
-      {isDark ? <SunIcon boxSize="11px" /> : <MoonIcon boxSize="11px" />}
-    </Box>
+      {isDark ? <SunIcon boxSize="12px" /> : <MoonIcon boxSize="12px" />}
+    </HardwareControlButton>
   );
 }

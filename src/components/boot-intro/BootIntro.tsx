@@ -135,7 +135,7 @@ export function BootIntro() {
     useBootChime();
   const powerOnRef = useRef<PowerOnSceneHandle>(null);
   const cursorSparklesRef = useRef<CursorSparklesHandle>(null);
-  const subtitleRef = useRef<HTMLDivElement>(null);
+  const subtitleRef = useRef<HTMLParagraphElement>(null);
   const bootInkColor = useColorModeValue("#332C1C", "#E8EDF2");
   const peekRef = useRef<HTMLImageElement>(null);
   const [flightStart, setFlightStart] = useState<{
@@ -331,39 +331,25 @@ export function BootIntro() {
 
   const cartridge = activating !== null ? CARTRIDGES[activating] : null;
   const role = cartridge ? `${BASE_ROLE} * ${cartridge.label}` : BASE_ROLE;
-  const roleChars = useMemo(() => Array.from(role), [role]);
 
   const roleContainerVariants = useMemo(
     () => ({
       hidden: {
-        opacity: 0,
-        y: reducedMotion ? 0 : 7,
+        opacity: reducedMotion ? 1 : 0,
         scale: reducedMotion ? 1 : 0.95,
       },
       visible: {
         opacity: 1,
-        y: 0,
-        scale: 1,
+        scale: reducedMotion ? 1 : [0.95, 1.025, 1],
         transition: {
-          ...(reducedMotion
-            ? { duration: 0.12, ease: "easeOut" }
-            : { type: "spring", stiffness: 340, damping: 26, mass: 0.45 }),
-          staggerChildren: reducedMotion
-            ? 0
-            : SWEEP_DURATION_MS / 1000 / 2 / roleChars.length,
+          duration: reducedMotion ? 0 : 0.18,
+          times: reducedMotion ? undefined : [0, 0.68, 1],
+          ease: "easeOut",
         },
       },
     }),
-    [reducedMotion, roleChars.length],
+    [reducedMotion],
   );
-  const roleCharVariants = {
-    hidden: { opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 3 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: reducedMotion ? 0 : 0.12, ease: "easeOut" },
-    },
-  };
 
   // Any real change of the highlighted cartridge (hover, focus, or arrow-key
   // nav) unlocks audio (harmless if already unlocked/still locked) and plays
@@ -495,10 +481,7 @@ export function BootIntro() {
       window.requestAnimationFrame(() => {
         const bounds = subtitleRef.current?.getBoundingClientRect();
         if (!bounds) return;
-        cursorSparklesRef.current?.burstAt(
-          bounds.left + bounds.width / 2,
-          bounds.top + bounds.height / 2,
-        );
+        cursorSparklesRef.current?.burstAround(bounds);
       });
     });
   }, [playSparkle, reducedMotion]);
@@ -590,11 +573,11 @@ export function BootIntro() {
       </Box>
       <Flex
         position="fixed"
-        top={4}
-        right={4}
+        top="12px"
+        right="12px"
         zIndex={30}
         alignItems="center"
-        gap={3}
+        gap={0}
         opacity={showHomeChrome ? 1 : 0}
         pointerEvents={showHomeChrome ? "auto" : "none"}
         transition="opacity 0.15s ease"
@@ -1156,7 +1139,6 @@ export function BootIntro() {
             )}
             {showSubtitle && (
               <Box
-                ref={subtitleRef}
                 as={motion.div}
                 position="absolute"
                 top="58%"
@@ -1169,21 +1151,14 @@ export function BootIntro() {
                 variants={roleContainerVariants}
               >
                 <Text
+                  ref={subtitleRef}
                   className={pixelFont.className}
                   display="inline-block"
                   fontSize={["8px", "10px", "12px"]}
                   letterSpacing={["0.16em", "0.18em", "0.2em"]}
                   color="brand.textMuted"
                 >
-                  {roleChars.map((char, i) => (
-                    <motion.span
-                      key={i}
-                      variants={roleCharVariants}
-                      style={{ display: "inline-block" }}
-                    >
-                      {char === " " ? "\u00A0" : char}
-                    </motion.span>
-                  ))}
+                  {role}
                 </Text>
               </Box>
             )}

@@ -197,13 +197,18 @@ export default function ProductLayout({ children }: { children: React.ReactNode 
           for the fixed arrow column; list pages anchor the pair at the edge. */}
       <Flex
         position="fixed"
-        top={4}
-        right={isPostPage ? "58px" : 4}
+        top="12px"
+        right={isPostPage ? "52px" : "12px"}
         zIndex={101}
         alignItems="center"
         justifyContent="center"
-        gap={3}
+        gap={0}
         transition="0.2s ease right"
+        sx={{
+          "@media (max-width: 420px)": {
+            right: isPostPage ? "46px" : "12px",
+          },
+        }}
       >
         <ShellSoundButton accentColor={accentColor} muted={muted} onToggle={toggleMute} />
         <ThemeModeButton accentColor={accentColor} />

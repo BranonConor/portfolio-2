@@ -1,0 +1,159 @@
+.control {
+  --hardware-focus: #a78bfa;
+
+  position: relative;
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 12px;
+  color: #eef2f4;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.unit {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #171b1e;
+  border-radius: 9px;
+  color: #eef2f4;
+  background: linear-gradient(145deg, #485055 0%, #30363a 43%, #1b2023 74%, #121619 100%);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 14%),
+    inset -1px -2px 2px rgb(0 0 0 / 40%),
+    0 2px 3px rgb(0 0 0 / 24%);
+  pointer-events: none;
+  transition:
+    transform 100ms ease,
+    box-shadow 100ms ease,
+    filter 100ms ease;
+}
+
+.unit::before {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  width: 12px;
+  height: 3px;
+  border-radius: 70% 40% 65% 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(204 216 222 / 16%) 35%,
+    rgb(225 233 237 / 12%) 65%,
+    transparent
+  );
+  content: "";
+  filter: blur(0.35px);
+  opacity: 0.78;
+  transform: rotate(-8deg);
+}
+
+.status {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 3px;
+  height: 2px;
+  border-radius: 1px;
+  background: #b6ca91;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 28%),
+    0 0 3px rgb(182 202 145 / 48%);
+  opacity: 0;
+}
+
+.icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 70%));
+}
+
+.control:hover .unit {
+  filter: brightness(1.05);
+  transform: translateY(-0.5px);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 16%),
+    inset -1px -2px 2px rgb(0 0 0 / 40%),
+    0 3px 3px rgb(0 0 0 / 25%);
+}
+
+.control:active .unit {
+  filter: brightness(0.94);
+  transform: translateY(1px);
+  box-shadow:
+    inset 1px 2px 3px rgb(0 0 0 / 52%),
+    inset -1px -1px 0 rgb(255 255 255 / 7%),
+    0 1px 1px rgb(0 0 0 / 24%);
+}
+
+.control[data-active="true"] .status {
+  opacity: 0.86;
+}
+
+.control:focus-visible {
+  outline: none;
+}
+
+.control:focus-visible .unit {
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 14%),
+    inset -1px -2px 2px rgb(0 0 0 / 40%),
+    0 2px 3px rgb(0 0 0 / 24%),
+    0 0 0 2px var(--hardware-focus);
+}
+
+.control:disabled {
+  cursor: not-allowed;
+  opacity: 0.46;
+}
+
+.control:disabled .unit {
+  filter: saturate(0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unit {
+    transition: none;
+  }
+
+  .control:hover .unit,
+  .control:active .unit {
+    transform: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .control {
+    width: 34px;
+    height: 34px;
+  }
+
+  .unit {
+    top: 4px;
+    left: 4px;
+    width: 26px;
+    height: 26px;
+  }
+}

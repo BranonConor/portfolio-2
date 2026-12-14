@@ -8,14 +8,27 @@ import { Box } from "@chakra-ui/react";
 const SPAWN_INTERVAL_MS = 45;
 const PARTICLE_LIFETIME_MS = 550;
 const PIXEL_SIZE = 4; // px — chunky, matching the 8-bit cursor's block size
+const PIXEL_COLORS = [
+  "#D50A9C",
+  "#711CF9",
+  "#ABCD37",
+  "#FCD737",
+  "#0590B5",
+  "#E10438",
+  "#EE8102",
+];
 
 function randomPixelColor() {
-  const hue = Math.floor(Math.random() * 360);
-  return `hsl(${hue}, 85%, 62%)`;
+  return PIXEL_COLORS[Math.floor(Math.random() * PIXEL_COLORS.length)];
 }
 
 export type CursorSparklesHandle = {
-  burstAt: (x: number, y: number) => void;
+  burstAround: (bounds: {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  }) => void;
 };
 
 /**
@@ -71,21 +84,36 @@ export const CursorSparkles = forwardRef<CursorSparklesHandle>(
     useImperativeHandle(
       ref,
       () => ({
-        burstAt(x, y) {
+        burstAround(bounds) {
           if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-          const particleCount = 9;
-          for (let index = 0; index < particleCount; index += 1) {
-            const angle = (index / particleCount) * Math.PI * 2;
-            const distance = 18 + Math.random() * 22;
+          const anchors = [
+            { x: 0.18, y: 0, normalX: 0, normalY: -1 },
+            { x: 0.5, y: 0, normalX: 0, normalY: -1 },
+            { x: 0.82, y: 0, normalX: 0, normalY: -1 },
+            { x: 1, y: 0.28, normalX: 1, normalY: 0 },
+            { x: 1, y: 0.72, normalX: 1, normalY: 0 },
+            { x: 0.82, y: 1, normalX: 0, normalY: 1 },
+            { x: 0.5, y: 1, normalX: 0, normalY: 1 },
+            { x: 0.18, y: 1, normalX: 0, normalY: 1 },
+            { x: 0, y: 0.72, normalX: -1, normalY: 0 },
+            { x: 0, y: 0.28, normalX: -1, normalY: 0 },
+          ];
+
+          anchors.forEach(({ x, y, normalX, normalY }) => {
+            const anchorX = bounds.left + bounds.width * x;
+            const anchorY = bounds.top + bounds.height * y;
+            const startGap = 6 + Math.random() * 4;
+            const distance = 12 + Math.random() * 12;
+            const tangentJitter = (Math.random() - 0.5) * 5;
             spawnParticle({
-              x,
-              y,
-              dx: Math.cos(angle) * distance,
-              dy: Math.sin(angle) * distance - 4,
+              x: anchorX + normalX * startGap - normalY * tangentJitter,
+              y: anchorY + normalY * startGap + normalX * tangentJitter,
+              dx: normalX * distance,
+              dy: normalY * distance,
               size: 3 + Math.round(Math.random()),
-              lifetime: 420 + Math.round(Math.random() * 140),
+              lifetime: 380 + Math.round(Math.random() * 120),
             });
-          }
+          });
         },
       }),
       [spawnParticle],
