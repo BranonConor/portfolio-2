@@ -37,18 +37,18 @@ const secondary = defineStyle({
   letterSpacing: "0.04em",
   textTransform: "uppercase",
   color: "brand.textMuted",
-  background: "rgba(230, 230, 190, 0.04)",
+  background: "brand.controlBg",
   border: "2px solid",
   borderColor: "brand.border",
   _hover: {
-    background: "rgba(230, 230, 190, 0.07)",
+    background: "brand.controlHover",
     borderColor: "brand.borderHover",
     color: "brand.text",
     transform: "translateY(-1px)",
   },
   _active: {
     transform: "translateY(1px)",
-    background: "rgba(230, 230, 190, 0.1)",
+    background: "brand.surfaceHover",
   },
   transition: "0.15s ease all",
 });

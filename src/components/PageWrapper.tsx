@@ -5,7 +5,7 @@ import { Box, BoxProps } from "@chakra-ui/react";
 /**
  * A thin per-page content wrapper. The persistent chrome this used to
  * render itself (the `<main>` tag, paper texture, cursor sparkles,
- * CartridgeNav, ESC/logo buttons, and the power-off zoom transition) now
+ * CartridgeNav, hardware controls, and the power-off zoom transition) now
  * lives in `src/app/(product)/layout.tsx`, a route-group layout shared by
  * every in-product route — that keeps it mounted across navigations
  * instead of remounting per page. This component just forwards `BoxProps`

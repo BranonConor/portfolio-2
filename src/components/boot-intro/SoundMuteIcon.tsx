@@ -8,7 +8,7 @@ interface SoundMuteIconProps {
 /**
  * The exact speaker glyph used by the boot cartridge-picker's mute button —
  * pulled out into its own component so the persistent mute button in the
- * product layout (top-left corner, next to ESC) renders a pixel-identical
+ * product layout renders a pixel-identical
  * icon rather than a similar-but-different one.
  */
 export const SoundMuteIcon: React.FC<SoundMuteIconProps> = ({ muted, size = 12 }) => (

@@ -12,6 +12,7 @@ type TalkFigureProps = {
   extension?: "png" | "webp";
   width?: number;
   height?: number;
+  lgtmStamp?: boolean;
 };
 
 export default function TalkFigure({
@@ -25,9 +26,11 @@ export default function TalkFigure({
   extension = "webp",
   width = 1440,
   height = 960,
+  lgtmStamp = false,
 }: TalkFigureProps) {
   const image = (
     <Image
+      className={styles.talkImage}
       src={`/engagements/shipping-relentlessly/${name}.${extension}`}
       alt={alt}
       width={width}
@@ -40,12 +43,31 @@ export default function TalkFigure({
       }
     />
   );
+  const presentedImage = lgtmStamp ? (
+    <div className={styles.imageFrame}>
+      {image}
+      <Image
+        className={styles.lgtmStamp}
+        src="/engagements/shipping-relentlessly/lgtm-thumbs-up.png"
+        alt=""
+        aria-hidden="true"
+        width={70}
+        height={96}
+      />
+    </div>
+  ) : (
+    image
+  );
 
   return (
     <figure
       className={`${styles.figure} ${lightBackground ? styles.lightBackground : ""}`}
     >
-      {scrollable ? <div className={styles.imageScroller}>{image}</div> : image}
+      {scrollable ? (
+        <div className={styles.imageScroller}>{presentedImage}</div>
+      ) : (
+        presentedImage
+      )}
       <figcaption>{caption}</figcaption>
     </figure>
   );

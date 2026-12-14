@@ -28,6 +28,7 @@ const FRAGMENT = /* glsl */ `
   uniform float uGlobalU0;
   uniform float uGlobalU1;
   uniform vec3 uLetterColor;
+  uniform vec3 uInkColor;
   uniform float uColorMix;
 
   void main() {
@@ -50,14 +51,10 @@ const FRAGMENT = /* glsl */ `
       6.28318 * (diag * 1.6 + uTime * 0.1) + vec3(0.0, 2.094, 4.188)
     );
 
-    // Settled/resting letter color — a dark warm ink tone (matches
-    // brand.text in theme.ts) rather than white, since the boot logo now
-    // plays over the light paper backdrop instead of a dark screen.
-    vec3 ink = vec3(0.2, 0.1725, 0.1098);
     // Each letter flashes its own assigned color as it flies in, settling
     // back to ink as it lands; the shared rainbow sweep washes over the
     // top of that afterwards.
-    vec3 base = mix(ink, uLetterColor, uColorMix);
+    vec3 base = mix(uInkColor, uLetterColor, uColorMix);
     vec3 color = mix(base, rainbow, band * 0.92);
 
     gl_FragColor = vec4(color, mask * uOpacity);
@@ -89,6 +86,7 @@ interface BootLogoCanvasProps {
   letterDurationMs: number;
   sweepGapMs: number;
   sweepDurationMs: number;
+  inkColor: string;
   /** Fired once per letter, the instant it begins its entrance. */
   onLetterStart?: (index: number, total: number) => void;
   /** Fired once, the moment the last letter finishes its landing bounce. */
@@ -98,6 +96,32 @@ interface BootLogoCanvasProps {
   /** Fired once the rainbow sweep has fully played out. */
   onSweepComplete?: () => void;
 }
+
+function hexToRgb(color: string): [number, number, number] {
+  const hex = color.replace("#", "");
+  const normalized =
+    hex.length === 3
+      ? hex
+          .split("")
+          .map((character) => `${character}${character}`)
+          .join("")
+      : hex;
+  return [
+    Number.parseInt(normalized.slice(0, 2), 16) / 255,
+    Number.parseInt(normalized.slice(2, 4), 16) / 255,
+    Number.parseInt(normalized.slice(4, 6), 16) / 255,
+  ];
+}
+
+const EUSEBIO_COLORS = [
+  "#D50A9C",
+  "#711CF9",
+  "#ABCD37",
+  "#FCD737",
+  "#0590B5",
+  "#E10438",
+  "#EE8102",
+].map(hexToRgb);
 
 // Letters rocket in dramatically oversized, flash their own color, then
 // bounce/settle down to resting scale — evoking the GBA boot wordmark. The
@@ -215,6 +239,7 @@ export function BootLogoCanvas({
   letterDurationMs,
   sweepGapMs,
   sweepDurationMs,
+  inkColor,
   onLetterStart,
   onLettersSettled,
   onSweepStart,
@@ -244,6 +269,7 @@ export function BootLogoCanvas({
 
     const setup = async () => {
       const upperLabel = label.toUpperCase();
+      const restingInk = hexToRgb(inkColor);
       const fontFamily = `${pixelFont.style.fontFamily}, monospace`;
       // Small atlas font size + nearest-neighbor sampling is what produces
       // the blocky/pixelated GBA-style edges when scaled up on screen.
@@ -336,7 +362,11 @@ export function BootLogoCanvas({
         const { clientWidth, clientHeight } = container;
         const w = clientWidth || 1;
         const h = clientHeight || 1;
-        let desiredWidthPx = Math.min(w * 0.9, 1400);
+        // The atlas deliberately includes generous inter-letter spacing, so
+        // the mobile layout box can exceed the viewport while the visible
+        // glyphs still retain comfortable side padding.
+        const widthRatio = w <= 550 ? 1.5 : 0.9;
+        let desiredWidthPx = Math.min(w * widthRatio, 1400);
         let desiredHeightPx = desiredWidthPx * (atlasH / atlasW);
         // Guard against overflow on short/narrow viewports (e.g. mobile
         // portrait), where width-based sizing alone could make the wordmark
@@ -371,6 +401,11 @@ export function BootLogoCanvas({
         // the entrance reads as a burst of varied color across the word.
         const hue = (visibleIndex / Math.max(visibleCount, 1)) * 320;
         const color = hslToRgb(hue, 0.85, 0.6);
+        const eusebioIndex = upperLabel.endsWith("EUSEBIO")
+          ? visibleIndex - (visibleCount - EUSEBIO_COLORS.length)
+          : -1;
+        const restingColor =
+          eusebioIndex >= 0 ? EUSEBIO_COLORS[eusebioIndex] : restingInk;
 
         const geometry = new Geometry(gl, {
           position: {
@@ -402,6 +437,7 @@ export function BootLogoCanvas({
             uCenter: { value: [0, 0] },
             uHalfSize: { value: [0, 0] },
             uLetterColor: { value: color },
+            uInkColor: { value: restingColor },
             uColorMix: { value: 0 },
           },
         });
@@ -528,7 +564,7 @@ export function BootLogoCanvas({
       disposeGl?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [label, staggerMs, letterDurationMs, sweepGapMs, sweepDurationMs]);
+  }, [label, staggerMs, letterDurationMs, sweepGapMs, sweepDurationMs, inkColor]);
 
   return (
     <Box

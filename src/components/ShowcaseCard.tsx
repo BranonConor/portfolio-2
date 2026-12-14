@@ -29,9 +29,6 @@ export const ShowcaseCard: React.FC<IShowcaseCardProps> = ({
   icon,
   tag,
 }) => {
-  const bg = useColorModeValue("brand.lightBg", "brand.grey");
-  const buttonGroupBg = useColorModeValue("brand.lightGrey", "brand.darkBg");
-  const color = useColorModeValue("brand.darkBg", "brand.lightBg");
   const linkIcon = useColorModeValue(
     "/icons/link-dark.svg",
     "/icons/link-light.svg",
@@ -45,10 +42,12 @@ export const ShowcaseCard: React.FC<IShowcaseCardProps> = ({
     <Flex
       padding={4}
       borderRadius={16}
-      bg={bg}
+      bg="brand.surface"
       flexDirection="column"
       justifyContent="space-between"
-      color={color}
+      color="brand.text"
+      border="2px solid"
+      borderColor="brand.border"
       transition="0.15s ease all"
       _hover={{
         boxShadow: "lg",
@@ -66,7 +65,7 @@ export const ShowcaseCard: React.FC<IShowcaseCardProps> = ({
             borderRadius="8px"
             border="1px solid"
             borderColor="brand.border"
-            bg="rgba(230, 230, 190, 0.06)"
+            bg="brand.controlBg"
             display="flex"
             alignItems="center"
             justifyContent="center"
@@ -108,7 +107,7 @@ export const ShowcaseCard: React.FC<IShowcaseCardProps> = ({
       <Text as="p" mb={6}>
         {description}
       </Text>
-      <Flex bg={buttonGroupBg} borderRadius={16} overflow="hidden">
+      <Flex bg="brand.controlBg" borderRadius={16} overflow="hidden">
         <Link
           as={motion.a}
           width="50%"

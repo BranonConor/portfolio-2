@@ -9,15 +9,18 @@ import {
   useState,
 } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { Box, Flex, Text } from "@chakra-ui/react";
+import { Box, Flex, Text, useColorModeValue } from "@chakra-ui/react";
 import { BootLogoCanvas } from "./BootLogoCanvas";
 import { PowerOnScene, type PowerOnSceneHandle } from "./PowerOnScene";
-import { CursorSparkles } from "./CursorSparkles";
+import { CursorSparkles, type CursorSparklesHandle } from "./CursorSparkles";
 import { useBootChime } from "./useBootChime";
-import { SoundMuteIcon } from "./SoundMuteIcon";
 import { pixelFont } from "./pixelFont";
 import { proseFont } from "../proseFont";
+import { ShellSoundButton } from "../ShellSoundButton";
+import { ThemeModeButton } from "../ThemeModeButton";
+import { ThemeLogo } from "../ThemeLogo";
 import { SCREEN_BG, REVERSE_BOOT_STORAGE_KEY, PIXEL_CURSOR, PAPER_BG_SX } from "@/lib/consoleTheme";
 import { CARTRIDGES } from "@/lib/cartridges";
 
@@ -28,14 +31,13 @@ const BASE_ROLE = "DESIGN ENGINEER";
 // (sampled from console-shell.svg) — used once the boot logo takes over so
 // the cut from "zoomed into the screen" to "letters flying in on this
 // background" is seamless instead of jumping to a plain black void. It's
-// also the same green the rest of the site uses (theme.ts) once you're
-// past the intro, since every route now lives "inside the console".
+// deliberately preserved as part of the physical console artwork; the
+// in-product shell switches to its theme-aware paper/screen palette after
+// the boot sequence completes.
 
-// A warm, textured "paper" backdrop for the cartridge-select phase (see
-// PAPER_BG_SX in consoleTheme.ts, shared with PageWrapper's in-product
-// route background) — a tileable fractal-noise grain layered under a soft
-// radial vignette, so the console reads as sitting on a warm surface
-// rather than floating in a flat black void.
+// A textured backdrop for the cartridge-select phase (see PAPER_BG_SX in
+// consoleTheme.ts, shared with the in-product route background) — warm
+// paper in light mode and a cool GBC-bezel screen in dark mode.
 
 // Each letter spirals in oversized (right -> up -> left -> down -> center)
 // and settles to size, then immediately does a couple of in-place bounces —
@@ -132,6 +134,9 @@ export function BootIntro() {
   const { unlock, playLetterTwinkle, playSparkle, playMoveBlip, muted, toggleMute } =
     useBootChime();
   const powerOnRef = useRef<PowerOnSceneHandle>(null);
+  const cursorSparklesRef = useRef<CursorSparklesHandle>(null);
+  const subtitleRef = useRef<HTMLDivElement>(null);
+  const bootInkColor = useColorModeValue("#332C1C", "#E8EDF2");
   const peekRef = useRef<HTMLImageElement>(null);
   const [flightStart, setFlightStart] = useState<{
     left: number;
@@ -330,21 +335,33 @@ export function BootIntro() {
 
   const roleContainerVariants = useMemo(
     () => ({
-      hidden: {},
+      hidden: {
+        opacity: 0,
+        y: reducedMotion ? 0 : 7,
+        scale: reducedMotion ? 1 : 0.95,
+      },
       visible: {
+        opacity: 1,
+        y: 0,
+        scale: 1,
         transition: {
-          staggerChildren: SWEEP_DURATION_MS / 1000 / 2 / roleChars.length,
+          ...(reducedMotion
+            ? { duration: 0.12, ease: "easeOut" }
+            : { type: "spring", stiffness: 340, damping: 26, mass: 0.45 }),
+          staggerChildren: reducedMotion
+            ? 0
+            : SWEEP_DURATION_MS / 1000 / 2 / roleChars.length,
         },
       },
     }),
-    [roleChars.length]
+    [reducedMotion, roleChars.length],
   );
   const roleCharVariants = {
-    hidden: { opacity: 0, y: -7 },
+    hidden: { opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 3 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.16, ease: "easeOut" },
+      transition: { duration: reducedMotion ? 0 : 0.12, ease: "easeOut" },
     },
   };
 
@@ -473,7 +490,18 @@ export function BootIntro() {
   const handleSweepStart = useCallback(() => {
     playSparkle();
     setShowSubtitle(true);
-  }, [playSparkle]);
+    if (reducedMotion) return;
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const bounds = subtitleRef.current?.getBoundingClientRect();
+        if (!bounds) return;
+        cursorSparklesRef.current?.burstAt(
+          bounds.left + bounds.width / 2,
+          bounds.top + bounds.height / 2,
+        );
+      });
+    });
+  }, [playSparkle, reducedMotion]);
 
   const handleSweepComplete = useCallback(() => {
     if (!cartridge) return;
@@ -494,8 +522,6 @@ export function BootIntro() {
   const mobileCartOverlapPx = isTinyMobile ? -27 : -58;
   const MOBILE_CART_BASE_TILTS = [-8, 5, -4, 7, -6];
 
-  const muteIcon = <SoundMuteIcon muted={muted} />;
-
   // Paper shows for the idle main menu, and again once the boot logo's
   // screen has "flicked on" (bootFlickLit) — except during the reverse
   // zoom-out, which stays on SCREEN_BG throughout so it lands seamlessly
@@ -504,6 +530,8 @@ export function BootIntro() {
     reverseBoot && !cartridgeUiReady
       ? false
       : phase === "select" || bootFlickLit;
+  const showHomeChrome =
+    phase === "select" && !screenOffFlashActive && !screenOnFlashActive;
 
   return (
     <Box
@@ -534,7 +562,50 @@ export function BootIntro() {
       role="region"
       aria-label="Console home screen"
     >
-      <CursorSparkles />
+      <CursorSparkles ref={cursorSparklesRef} />
+      <Box
+        as={Link}
+        href="/"
+        aria-label="Branon Eusebio home"
+        position="fixed"
+        top={4}
+        left={4}
+        zIndex={30}
+        display="flex"
+        alignItems="center"
+        justifyContent="center"
+        height="30px"
+        opacity={showHomeChrome ? 0.9 : 0}
+        pointerEvents={showHomeChrome ? "auto" : "none"}
+        transition="opacity 0.15s ease"
+        _hover={{ opacity: 1 }}
+        _focusVisible={{
+          outline: "2px solid",
+          outlineColor: CARTRIDGES[selected].color,
+          outlineOffset: "3px",
+          borderRadius: "3px",
+        }}
+      >
+        <ThemeLogo />
+      </Box>
+      <Flex
+        position="fixed"
+        top={4}
+        right={4}
+        zIndex={30}
+        alignItems="center"
+        gap={3}
+        opacity={showHomeChrome ? 1 : 0}
+        pointerEvents={showHomeChrome ? "auto" : "none"}
+        transition="opacity 0.15s ease"
+      >
+        <ShellSoundButton
+          accentColor={CARTRIDGES[selected].color}
+          muted={muted}
+          onToggle={toggleMute}
+        />
+        <ThemeModeButton accentColor={CARTRIDGES[selected].color} />
+      </Flex>
 
       {screenOffFlashActive && (
         <>
@@ -580,7 +651,7 @@ export function BootIntro() {
               20% { transform: scaleY(0.035) scaleX(1); background: #000; opacity: 1; }
               45% { transform: scaleY(0.035) scaleX(1); background: #fdfaf2; opacity: 1; }
               72% { transform: scaleY(1) scaleX(1); background: #fdfaf2; opacity: 1; }
-              100% { transform: scaleY(1) scaleX(1); background: #EEE6D3; opacity: 1; }
+              100% { transform: scaleY(1) scaleX(1); background: var(--chakra-colors-brand-bg); opacity: 1; }
             }
           `}</style>
           <Box
@@ -870,8 +941,9 @@ export function BootIntro() {
                   // instead of the old blurred-glass treatment, so the
                   // picker reads as the same "container" the rest of the
                   // site uses rather than a one-off boot-screen widget.
-                  bg="#F7F2E4"
-                  border="2px solid rgba(75,90,46,0.25)"
+                  bg="brand.surface"
+                  border="2px solid"
+                  borderColor="brand.border"
                   borderRadius={
                     isFullWidthMobile ? "10px 10px 0 0" : isMobileDrawer ? "10px 0 0 10px" : "10px"
                   }
@@ -882,50 +954,22 @@ export function BootIntro() {
                   pointerEvents={activating !== null ? "none" : "auto"}
                 >
                 {isFullWidthMobile ? (
-                  <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
+                  <Box display="flex" alignItems="center" mb={3}>
                     <Text
                       className={pixelFont.className}
                       fontSize="10px"
                       letterSpacing="0.18em"
-                      color="#4B5A2E"
+                      color="brand.text"
                     >
                       INSERT CARTRIDGE
                     </Text>
-                    <Box
-                      as="button"
-                      type="button"
-                      onClick={toggleMute}
-                      aria-pressed={muted}
-                      aria-label={muted ? "Unmute sound effects" : "Mute sound effects"}
-                      width="28px"
-                      height="28px"
-                      flexShrink={0}
-                      display="flex"
-                      alignItems="center"
-                      justifyContent="center"
-                      borderRadius="6px"
-                      border="2px solid rgba(75,90,46,0.3)"
-                      bg="rgba(255,255,255,0.5)"
-                      color="#4B5A2E"
-                      cursor="pointer"
-                      transition="0.12s ease all"
-                      sx={{
-                        "&:hover": { borderColor: "#4B5A2E", bg: "rgba(255,255,255,0.85)" },
-                        "&:focus-visible": {
-                          outline: "2px solid #4B5A2E",
-                          outlineOffset: "2px",
-                        },
-                      }}
-                    >
-                      {muteIcon}
-                    </Box>
                   </Box>
                 ) : (
                   <Text
                     className={pixelFont.className}
                     fontSize={["10px", "11px"]}
                     letterSpacing="0.18em"
-                    color="#4B5A2E"
+                    color="brand.text"
                     mb={3}
                   >
                     INSERT CARTRIDGE
@@ -961,8 +1005,8 @@ export function BootIntro() {
                           paddingY={2.5}
                           borderRadius="10px"
                           border="2px solid"
-                          borderColor={isSelected ? item.color : "rgba(75,90,46,0.25)"}
-                          bg={isSelected ? `${item.color}22` : "rgba(255,255,255,0.35)"}
+                          borderColor={isSelected ? item.color : "brand.border"}
+                          bg={isSelected ? `${item.color}22` : "brand.controlBg"}
                           cursor="pointer"
                           textAlign="left"
                           animate={
@@ -997,7 +1041,7 @@ export function BootIntro() {
                               className={pixelFont.className}
                               fontSize={["10px", "11px"]}
                               letterSpacing="0.06em"
-                              color="#2A3318"
+                              color="brand.text"
                             >
                               {item.label}
                             </Text>
@@ -1006,7 +1050,7 @@ export function BootIntro() {
                                 className={proseFont.className}
                                 fontSize="12px"
                                 lineHeight="1.35"
-                                color="#5C6B44"
+                                color="brand.textMuted"
                                 mt={0.5}
                               >
                                 {item.blurb}
@@ -1020,13 +1064,9 @@ export function BootIntro() {
                 </Box>
                 {!isFullWidthMobile && (
                   <Flex
-                    // Puts the SELECT/ENTER hint and the mute toggle on
-                    // the same row, vertically centered together, instead
-                    // of the old absolute-positioned button drifting out
-                    // of alignment with the text beside it.
                     mt={4}
                     alignItems="center"
-                    justifyContent="space-between"
+                    justifyContent="flex-start"
                     minHeight="28px"
                   >
                     {!reducedMotion ? (
@@ -1034,47 +1074,13 @@ export function BootIntro() {
                         className={pixelFont.className}
                         fontSize="9px"
                         letterSpacing="0.08em"
-                        color="#5C6B44"
+                        color="brand.textMuted"
                       >
                         ↑↓ SELECT · ENTER TO LOAD
                       </Text>
                     ) : (
                       <Box />
                     )}
-
-                    {/* Sound-effects toggle — sized/shaped to match the
-                        icon buttons used elsewhere on the site (28px
-                        square, 2px border, 6px radius — see the photo
-                        carousel's prev/next arrows), just in this
-                        screen's own green palette. */}
-                    <Box
-                      as="button"
-                      type="button"
-                      onClick={toggleMute}
-                      aria-pressed={muted}
-                      aria-label={muted ? "Unmute sound effects" : "Mute sound effects"}
-                      width="28px"
-                      height="28px"
-                      flexShrink={0}
-                      display="flex"
-                      alignItems="center"
-                      justifyContent="center"
-                      borderRadius="6px"
-                      border="2px solid rgba(75,90,46,0.3)"
-                      bg="rgba(255,255,255,0.5)"
-                      color="#4B5A2E"
-                      cursor="pointer"
-                      transition="0.12s ease all"
-                      sx={{
-                        "&:hover": { borderColor: "#4B5A2E", bg: "rgba(255,255,255,0.85)" },
-                        "&:focus-visible": {
-                          outline: "2px solid #4B5A2E",
-                          outlineOffset: "2px",
-                        },
-                      }}
-                    >
-                      {muteIcon}
-                    </Box>
                   </Flex>
                 )}
                 </Box>
@@ -1142,6 +1148,7 @@ export function BootIntro() {
                 letterDurationMs={LETTER_DURATION_MS}
                 sweepGapMs={SWEEP_GAP_MS}
                 sweepDurationMs={SWEEP_DURATION_MS}
+                inkColor={bootInkColor}
                 onLetterStart={handleLetterStart}
                 onSweepStart={handleSweepStart}
                 onSweepComplete={handleSweepComplete}
@@ -1149,6 +1156,7 @@ export function BootIntro() {
             )}
             {showSubtitle && (
               <Box
+                ref={subtitleRef}
                 as={motion.div}
                 position="absolute"
                 top="58%"
@@ -1163,9 +1171,9 @@ export function BootIntro() {
                 <Text
                   className={pixelFont.className}
                   display="inline-block"
-                  fontSize={["9px", "11px", "12px"]}
-                  letterSpacing="0.2em"
-                  color="rgba(51,44,28,0.72)"
+                  fontSize={["8px", "10px", "12px"]}
+                  letterSpacing={["0.16em", "0.18em", "0.2em"]}
+                  color="brand.textMuted"
                 >
                   {roleChars.map((char, i) => (
                     <motion.span

@@ -10,7 +10,7 @@ interface ScrollButtonProps {
   scrollDirection: "up" | "down";
   bottomPosition: number;
   scrollPosition: number;
-  /** Post-page accent color, so this matches the ESC button's per-section
+  /** Post-page accent color, so this matches the shell controls' per-section
    * tinted border/background instead of a generic neutral circle. */
   accentColor: string;
 }
@@ -26,7 +26,7 @@ const ScrollButton: React.FC<ScrollButtonProps> = ({
   const downIcon = <TriangleDownIcon boxSize="10px" />;
 
   const bothVisible = scrollPosition > 128 && !isEndOfPage;
-  // Mirrors the ESC button's top=4 (16px) offset for whichever arrow is
+  // Mirrors the sound control's top=4 (16px) offset for whichever arrow is
   // occupying that top slot, with the other arrow sitting a fixed 12px
   // gap below it (30px tall + 12px gap = 42px) when both are visible.
   const yPosition = scrollDirection === "down" && bothVisible ? "58px" : "16px";

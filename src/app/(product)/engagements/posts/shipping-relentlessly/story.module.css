@@ -7,17 +7,31 @@
   margin: 24px 0 0;
 }
 
-.figure img {
+.talkImage {
   display: block;
   width: 100%;
   height: auto;
   border-radius: 8px;
 }
 
-.lightBackground img {
+.lightBackground .talkImage {
   padding: clamp(8px, 2vw, 16px);
   background: #fff;
   object-fit: contain;
+}
+
+.imageFrame {
+  position: relative;
+}
+
+.lgtmStamp {
+  position: absolute;
+  right: clamp(12px, 1.8vw, 18px);
+  bottom: clamp(12px, 1.8vw, 18px);
+  width: clamp(44px, 6.25vw, 62px);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 48%));
 }
 
 .imageScroller {
@@ -45,7 +59,7 @@
 }
 
 @media (max-width: 560px) {
-  .imageScroller img {
+  .imageScroller .talkImage {
     width: 900px;
     max-width: none;
   }

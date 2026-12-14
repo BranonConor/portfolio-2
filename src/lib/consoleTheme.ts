@@ -25,19 +25,16 @@ export const PIXEL_CURSOR = "url('/boot-intro/cursor.svg') 1 1, auto";
 export const REVERSE_BOOT_STORAGE_KEY = "gba-reverse-boot";
 
 /**
- * A hand-tuned tileable fractal-noise grain + soft radial vignette, so the
- * console/site reads as sitting on a warm paper surface rather than a flat
- * void. Originally authored for the boot intro's cartridge-select paper
- * backdrop; also used as the background for every in-product route (see
- * PageWrapper) so the "screen flicks on to paper" moment at the end of the
- * boot sequence hands off to an identical surface underneath, rather than a
- * different texture (e.g. CRT scanlines) taking over once you land.
+ * A hand-tuned tileable fractal-noise grain + soft radial vignette. Its
+ * semantic colors read as warm paper in light mode and a cool GBC-bezel
+ * screen in dark mode. The boot intro and every in-product route share it
+ * so the screen-on handoff remains visually continuous.
  */
 const PAPER_NOISE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.07 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`;
 const PAPER_NOISE_DATA_URI = `data:image/svg+xml,${encodeURIComponent(PAPER_NOISE_SVG)}`;
 export const PAPER_BG_SX = {
-  backgroundColor: "#EEE6D3",
-  backgroundImage: `radial-gradient(ellipse 120% 90% at 50% 28%, rgba(255,251,241,0.95), rgba(233,222,198,0.55) 55%, rgba(196,180,148,0.42) 100%), url("${PAPER_NOISE_DATA_URI}")`,
+  backgroundColor: "brand.bg",
+  backgroundImage: `radial-gradient(ellipse 120% 90% at 50% 28%, var(--app-paper-highlight), var(--app-paper-mid) 55%, var(--app-paper-edge) 100%), url("${PAPER_NOISE_DATA_URI}")`,
   backgroundBlendMode: "normal, overlay",
   backgroundSize: "cover, 180px 180px",
 };

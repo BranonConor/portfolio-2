@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { ColorModeScript } from "@chakra-ui/react";
 import { Providers } from "./providers";
 import { SkipToContent } from "@/components/SkipToContent";
-import { SCREEN_BG } from "@/lib/consoleTheme";
 
 const GA_MEASUREMENT_ID = "G-C74KV5XNVN";
 
@@ -59,7 +59,7 @@ export default function RootLayout({
         // the whole layout horizontally as the scrollbar appears/disappears.
         scrollbarGutter: "stable",
         scrollBehavior: "smooth",
-        background: SCREEN_BG,
+        background: "var(--chakra-colors-brand-bg, #EEE6D3)",
       }}
     >
       <head>
@@ -79,7 +79,8 @@ export default function RootLayout({
           type="image/svg+xml"
         ></link>
       </head>
-      <body style={{ margin: 0, padding: 0 }}>
+      <body suppressHydrationWarning style={{ margin: 0, padding: 0 }}>
+        <ColorModeScript initialColorMode="system" storageKey="chakra-ui-color-mode" />
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
           strategy="afterInteractive"

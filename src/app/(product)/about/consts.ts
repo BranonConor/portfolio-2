@@ -51,11 +51,12 @@ export const experience = [
 
 export const otherExperience = [
   {
-    company: "HumanHands",
-    role: "Designer, Engineer & Creator",
-    period: "Nov 2019 – Present",
-    logo: "/humanhands.jpg",
-    logoSize: "24px",
+    company: "HappyMachines",
+    role: "Experimental Design Engineer",
+    period: "Jan 2026 – Present",
+    logo: "/happymachines.png",
+    logoAlt: "HappyMachines logo",
+    logoSize: "28px",
     current: true,
   },
 ];

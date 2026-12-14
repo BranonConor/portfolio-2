@@ -1,15 +1,9 @@
-import { Box, useColorModeValue } from "@chakra-ui/react";
+import { Box } from "@chakra-ui/react";
 import React from "react";
 interface ISpotifyCardProps {
   trackId: string;
 }
 export const SpotifyCard: React.FC<ISpotifyCardProps> = ({ trackId }) => {
-  const shadow = useColorModeValue(
-    "lg",
-    "0px 4px 15px 0px rgba(226,175,255, 0.10)"
-  );
-  const borderColor = useColorModeValue("brand.lightBg", "brand.darkBg");
-
   return (
     <Box
       width="100%"
@@ -20,8 +14,9 @@ export const SpotifyCard: React.FC<ISpotifyCardProps> = ({ trackId }) => {
       allowFullScreen
       allow="encrypted-media"
       borderRadius={16}
-      boxShadow={shadow}
-      borderColor={borderColor}
+      boxShadow="0px 4px 15px 0px rgba(0, 0, 0, 0.18)"
+      border="2px solid"
+      borderColor="brand.border"
     />
   );
 };

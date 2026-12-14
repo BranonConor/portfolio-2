@@ -7,39 +7,51 @@ const colors = {
   white: "#fafafa",
   black: "#000000",
   brand: {
-    // The GBA/GBC LCD backlight is "on" — a warm paper/canvas tone, the
-    // same one the boot intro flicks to when the console powers up
-    // (see PAPER_BG_SX in BootIntro.tsx). SCREEN_BG (dark green) is now
-    // reserved for the transient power-on/off flick and the console's own
-    // screen cutout artwork, not the resting page background.
-    bg: "#EEE6D3",
-    // Surfaces/borders/text are warm, paper-toned instead of neutral
-    // near-black/white — real GBC/DMG screens never showed a true black or
-    // a true white, so pure #000/#fff surfaces would read as a jarring,
-    // unrelated color next to the paper backdrop.
-    surface: "#F7F2E4",
-    surfaceHover: "#EFE6D0",
-    border: "rgba(51, 44, 28, 0.14)",
-    borderHover: "rgba(51, 44, 28, 0.26)",
-    text: "#332C1C",
-    textMuted: "#655C42",
-    accent: "#60a5fa",
-    accentMuted: "#3b82f6",
     pink: "#f472b6",
     gradient: "linear-gradient(135deg, #60a5fa, #a78bfa)",
     // Legacy aliases for MDX/post compatibility
-    grey: "#28350f",
-    lightGrey: "#334512",
-    darkBg: "#1D2A0C",
-    lightBg: "#28350f",
+    grey: "#4D5C6B",
+    lightGrey: "#70808E",
+    darkBg: "#101A24",
+    lightBg: "#DCE4EA",
     blue: "#60a5fa",
     darkPink: "#f472b6",
   },
 };
 
 const config = {
-  initialColorMode: "dark" as const,
+  initialColorMode: "system" as const,
   useSystemColorMode: false,
+};
+
+const semanticTokens = {
+  colors: {
+    "brand.bg": { default: "#EEE6D3", _dark: "#101A24" },
+    "brand.surface": { default: "#F7F2E4", _dark: "#182633" },
+    "brand.surfaceHover": { default: "#EFE6D0", _dark: "#223443" },
+    "brand.border": {
+      default: "rgba(51, 44, 28, 0.14)",
+      _dark: "rgba(214, 225, 234, 0.16)",
+    },
+    "brand.borderHover": {
+      default: "rgba(51, 44, 28, 0.28)",
+      _dark: "rgba(214, 225, 234, 0.30)",
+    },
+    "brand.text": { default: "#332C1C", _dark: "#E8EDF2" },
+    "brand.textMuted": { default: "#655C42", _dark: "#A9B6C2" },
+    "brand.controlBg": {
+      default: "rgba(255, 251, 241, 0.42)",
+      _dark: "rgba(214, 225, 234, 0.06)",
+    },
+    "brand.controlHover": {
+      default: "rgba(255, 251, 241, 0.72)",
+      _dark: "rgba(214, 225, 234, 0.11)",
+    },
+    "brand.inputBg": { default: "#FBF7EC", _dark: "#131F2A" },
+    "brand.codeSurface": { default: "#241E2B", _dark: "#0B131C" },
+    "brand.accent": { default: "#2563EB", _dark: "#8CC4FF" },
+    "brand.accentMuted": { default: "#1D4ED8", _dark: "#60A5FA" },
+  },
 };
 
 // Reusable text style tokens for list items
@@ -61,14 +73,31 @@ const styles = {
     ":root": {
       "--sparkle-desktop": "none",
       "--sparkle-mobile": "block",
+      "--app-paper-highlight": "rgba(255, 251, 241, 0.95)",
+      "--app-paper-mid": "rgba(233, 222, 198, 0.55)",
+      "--app-paper-edge": "rgba(196, 180, 148, 0.42)",
       "@media (min-width: 48em)": {
         "--sparkle-desktop": "block",
         "--sparkle-mobile": "none",
       },
     },
+    '[data-theme="dark"]': {
+      colorScheme: "dark",
+      "--app-paper-highlight": "rgba(39, 55, 69, 0.92)",
+      "--app-paper-mid": "rgba(18, 30, 41, 0.74)",
+      "--app-paper-edge": "rgba(6, 11, 17, 0.82)",
+    },
     body: {
       bg: "brand.bg",
       color: "brand.text",
+      transition: "background-color 0.18s ease, color 0.18s ease",
+      "@media (prefers-reduced-motion: reduce)": {
+        transition: "none",
+      },
+    },
+    "::selection": {
+      bg: "brand.accent",
+      color: "#0B131C",
     },
   },
 };
@@ -79,6 +108,7 @@ const components = {
 
 export const theme = extendTheme({
   colors,
+  semanticTokens,
   config,
   styles,
   components,

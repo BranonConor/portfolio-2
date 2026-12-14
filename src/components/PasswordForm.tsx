@@ -33,8 +33,6 @@ export const PasswordForm = ({
     }
   };
 
-  const bg = "brand.surface";
-
   const errorMessages = [
     "Wrong password! ❌",
     "Nope! Try again.",
@@ -59,9 +57,10 @@ export const PasswordForm = ({
         mt={8}
         mb={[-2, -3, -4]}
         borderRadius="10px"
-        bg="rgba(230, 230, 190, 0.03)"
+        bg="brand.controlBg"
         border="1px solid"
         borderColor="brand.border"
+        color="brand.text"
       >
         <FancyHeading>Password Check 🔓</FancyHeading>
         <Text mb={4}>
@@ -81,6 +80,8 @@ export const PasswordForm = ({
             name="one"
             border="1px solid"
             borderColor="brand.border"
+            bg="brand.inputBg"
+            color="brand.text"
             padding={2}
             type="number"
             width={12}
@@ -97,6 +98,8 @@ export const PasswordForm = ({
             name="two"
             border="1px solid"
             borderColor="brand.border"
+            bg="brand.inputBg"
+            color="brand.text"
             padding={2}
             type="number"
             width={12}
@@ -112,6 +115,8 @@ export const PasswordForm = ({
             name="two"
             border="1px solid"
             borderColor="brand.border"
+            bg="brand.inputBg"
+            color="brand.text"
             padding={2}
             type="number"
             width={12}
@@ -140,6 +145,8 @@ export const PasswordForm = ({
             name="two"
             border="1px solid"
             borderColor="brand.border"
+            bg="brand.inputBg"
+            color="brand.text"
             padding={2}
             type="number"
             width={12}

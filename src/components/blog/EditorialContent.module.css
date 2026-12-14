@@ -137,6 +137,7 @@
 
 .editorial figcaption {
   margin-top: 8px;
+  color: var(--chakra-colors-brand-textMuted);
   font-size: 12px;
   font-style: italic;
   line-height: 1.5;
@@ -150,6 +151,8 @@
 }
 
 .editorial pre {
+  color: #f6f2e8;
+  background: var(--chakra-colors-brand-codeSurface);
   line-height: 1.6;
 }
 
@@ -180,6 +183,11 @@
   border-bottom: 1px solid var(--chakra-colors-brand-border);
   text-align: left;
   vertical-align: top;
+}
+
+.editorial th {
+  color: var(--chakra-colors-brand-text);
+  background: var(--chakra-colors-brand-controlBg);
 }
 
 .editorial > :global([data-editorial-wide]),

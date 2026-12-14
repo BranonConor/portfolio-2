@@ -54,10 +54,10 @@ const GithubEvaporation = () => {
               height: `${particle.size}px`,
               pointerEvents: "none",
               borderRadius: "50%",
-              background: "#F7F2E4",
+              background: "var(--chakra-colors-brand-surface)",
               boxSizing: "border-box",
-              border: "1px solid rgba(51, 44, 28, 0.2)",
-              boxShadow: "0 2px 5px rgba(51, 44, 28, 0.16)",
+              border: "1px solid var(--chakra-colors-brand-border)",
+              boxShadow: "0 2px 5px rgba(0, 0, 0, 0.14)",
               overflow: "hidden",
             }}
             animate={{
@@ -144,6 +144,7 @@ const RoleRow = ({
     role: string;
     period: string;
     logo: string;
+    logoAlt?: string;
     logoSize?: string;
     current?: boolean;
   };
@@ -164,7 +165,7 @@ const RoleRow = ({
     >
       <Image
         src={role.logo}
-        alt={role.company}
+        alt={role.logoAlt || role.company}
         width={role.logoSize || "18px"}
         height={role.logoSize || "18px"}
         objectFit="contain"

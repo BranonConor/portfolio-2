@@ -7,10 +7,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { REVERSE_BOOT_STORAGE_KEY, PIXEL_CURSOR, PAPER_BG_SX } from "@/lib/consoleTheme";
 import { CARTRIDGES } from "@/lib/cartridges";
 import { CartridgeNav } from "@/components/CartridgeNav";
+import { GameBoyPowerControl } from "@/components/GameBoyPowerControl";
+import { ShellSoundButton } from "@/components/ShellSoundButton";
+import { ThemeModeButton } from "@/components/ThemeModeButton";
+import { ThemeLogo } from "@/components/ThemeLogo";
 import { CursorSparkles } from "@/components/boot-intro/CursorSparkles";
 import { useBootChime } from "@/components/boot-intro/useBootChime";
-import { SoundMuteIcon } from "@/components/boot-intro/SoundMuteIcon";
-import { pixelFont } from "@/components/boot-intro/pixelFont";
 import { proseFont } from "@/components/proseFont";
 import { PixelTrailFooter } from "@/components/PixelTrailFooter";
 
@@ -48,17 +50,16 @@ export default function ProductLayout({ children }: { children: React.ReactNode 
     router.prefetch("/");
   }, [router]);
 
-  // Themes the ESC/power button with the current route's cartridge accent
-  // color (same lookup pattern used by PageHeading/filter chips), so it
-  // reads as part of each section's palette rather than a generic overlay.
+  // Themes the persistent hardware controls with the current route's
+  // cartridge accent color so they remain part of each section's palette.
   const accentColor = useMemo(
     () => CARTRIDGES.find((c) => pathname.startsWith(c.href))?.color ?? "#332C1C",
     [pathname],
   );
 
-  // Nested post pages (e.g. /blog/posts/[slug]) render their own fixed
-  // up/down scroll arrows in the top-right corner — the logo needs to
-  // shift left there to leave even spacing instead of overlapping them.
+  // Nested post pages render fixed up/down arrows at the right edge. The
+  // sound control shifts one slot left on those routes to form a compact
+  // right-side control cluster without reserving that space elsewhere.
   const isPostPage = pathname.includes("/posts/");
 
   // ESC reverses the "zoom in" from anywhere inside the console back out
@@ -114,10 +115,10 @@ export default function ProductLayout({ children }: { children: React.ReactNode 
         maxWidth="960px"
         position="relative"
         // Mobile needs a touch more headroom than the sm/md breakpoints:
-        // the fixed ESC button (top=4) and the active/hovered cartridge in
-        // CartridgeNav (which peeks up above this padding, then bumps up
-        // further when active — see ROW_TOP/ACTIVE_Y) can otherwise
-        // overlap around the top-left corner on narrow viewports.
+        // the fixed hardware-control cluster and the active/hovered
+        // CartridgeNav row (which peeks above this padding, then bumps up
+        // further when active — see ROW_TOP/ACTIVE_Y) can otherwise overlap
+        // around the top-left corner on narrow viewports.
         pt={[28, 24, 28]}
         pb={[10, 12, 16]}
         paddingX={[4, 6, 8]}
@@ -150,7 +151,21 @@ export default function ProductLayout({ children }: { children: React.ReactNode 
         <PixelTrailFooter />
       </Box>
 
-      <Flex position="fixed" top={4} left={4} zIndex={101} alignItems="center" gap={2}>
+      <Flex
+        position="fixed"
+        top="max(8px, env(safe-area-inset-top))"
+        left="max(8px, env(safe-area-inset-left))"
+        zIndex={101}
+        alignItems="center"
+        gap={[1, 2]}
+        height="44px"
+      >
+        <GameBoyPowerControl
+          accentColor={accentColor}
+          isActivating={poweringOff}
+          onActivate={powerOff}
+        />
+
         <Box
           as="button"
           type="button"
@@ -158,114 +173,41 @@ export default function ProductLayout({ children }: { children: React.ReactNode 
           display="flex"
           alignItems="center"
           justifyContent="center"
-          gap={1.5}
           height="30px"
-          className={pixelFont.className}
-          fontSize="8px"
-          letterSpacing="0.04em"
-          color="brand.text"
-          bg={`${accentColor}26`}
-          backdropFilter="blur(10px) saturate(160%)"
-          sx={{ WebkitBackdropFilter: "blur(10px) saturate(160%)" }}
-          border="2px solid"
-          borderColor={`${accentColor}55`}
-          borderRadius="10px"
-          paddingX={2}
-          _hover={{ borderColor: accentColor, bg: `${accentColor}28` }}
-          transition="0.15s ease all"
-          aria-label="Power off and return to the console"
+          minWidth={0}
+          padding={0}
+          bg="transparent"
+          border="none"
+          opacity={0.9}
+          _hover={{ opacity: 1 }}
+          _focusVisible={{
+            outline: "2px solid",
+            outlineColor: accentColor,
+            outlineOffset: "3px",
+            borderRadius: "3px",
+          }}
+          transition="0.15s ease opacity"
+          aria-label="Branon Eusebio — return to the console home screen"
         >
-          <Box as="svg" viewBox="0 0 24 24" width="10px" height="10px" aria-hidden="true">
-            <path
-              d="M12 3v7"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <path
-              d="M6.5 6.5a8 8 0 1 0 11 0"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              fill="none"
-            />
-          </Box>
-          ESC
-        </Box>
-
-        {/* Persistent sound toggle — same speaker glyph and mute-state
-            store as the boot cartridge-picker's mute button, so muting
-            here (or there) mutes every sound on every route, and this
-            button always reflects the current state. Square icon-button
-            sizing matches ESC's 30px band exactly. */}
-        <Box
-          as="button"
-          type="button"
-          onClick={toggleMute}
-          aria-pressed={muted}
-          aria-label={muted ? "Unmute sound effects" : "Mute sound effects"}
-          display="flex"
-          alignItems="center"
-          justifyContent="center"
-          width="30px"
-          height="30px"
-          flexShrink={0}
-          color="brand.text"
-          bg={`${accentColor}26`}
-          backdropFilter="blur(10px) saturate(160%)"
-          sx={{ WebkitBackdropFilter: "blur(10px) saturate(160%)" }}
-          border="2px solid"
-          borderColor={`${accentColor}55`}
-          borderRadius="10px"
-          cursor="pointer"
-          _hover={{ borderColor: accentColor, bg: `${accentColor}28` }}
-          transition="0.15s ease all"
-        >
-          <SoundMuteIcon muted={muted} size={12} />
+          <ThemeLogo />
         </Box>
       </Flex>
 
-      {/* Wordmark logo — mirrors the ESC button's distance from the
-          corner and its 30px vertical band, just on the opposite side,
-          so the two stay perfectly aligned. Rendered bare (no
-          card/backdrop chrome) so it reads as a lightweight brand mark
-          rather than another UI control; the mark itself is sized well
-          under the 30px band and simply centers within it. Nested post
-          pages render their own fixed up/down scroll arrows in this same
-          corner (ScrollButton, right=4/top=16px, 30px squares) — on
-          those routes we shift the logo further left, leaving even
-          breathing room between it and the arrow column instead of
-          overlapping. */}
-      <Box
-        as="button"
-        type="button"
-        onClick={powerOff}
+      {/* Persistent sound/theme cluster. Post routes leave one control slot
+          for the fixed arrow column; list pages anchor the pair at the edge. */}
+      <Flex
         position="fixed"
         top={4}
         right={isPostPage ? "58px" : 4}
         zIndex={101}
-        display="flex"
         alignItems="center"
         justifyContent="center"
-        height="30px"
-        padding={0}
-        bg="transparent"
-        border="none"
-        opacity={0.9}
-        _hover={{ opacity: 1 }}
-        transition="0.15s ease, right 0.2s ease"
-        aria-label="Branon Eusebio — power off and return to the console"
+        gap={3}
+        transition="0.2s ease right"
       >
-        <Box
-          as="img"
-          src="/logo-mark-color.svg"
-          alt="Branon Eusebio"
-          height="16px"
-          width="auto"
-          display="block"
-        />
-      </Box>
+        <ShellSoundButton accentColor={accentColor} muted={muted} onToggle={toggleMute} />
+        <ThemeModeButton accentColor={accentColor} />
+      </Flex>
     </Box>
   );
 }
