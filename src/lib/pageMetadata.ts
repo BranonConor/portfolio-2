@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { CARTRIDGES } from "./cartridges";
-
-const SITE_NAME = "Branon Eusebio";
-const SITE_URL = "https://branon.dev";
+import { SITE_NAME, SITE_URL } from "./siteIdentity";
 
 /**
  * Shared per-route metadata builder. Every route/post uses this so link
@@ -20,7 +18,7 @@ export function buildPageMetadata({
   path: string;
 }): Metadata {
   const fullTitle = `${title} · ${SITE_NAME}`;
-  const url = `${SITE_URL}${routePath}`;
+  const url = new URL(routePath, SITE_URL).toString();
   const ogImage = `/api/og?title=${encodeURIComponent(title)}&subtitle=${encodeURIComponent(
     description
   )}&path=${encodeURIComponent(routePath)}`;

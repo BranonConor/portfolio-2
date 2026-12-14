@@ -1,11 +1,13 @@
 "use client";
 
 import { Box } from "@chakra-ui/react";
+import { SITE_NAME } from "@/lib/siteIdentity";
 
 export function ThemeLogo() {
   return (
     <Box
-      aria-hidden="true"
+      role="img"
+      aria-label={SITE_NAME}
       position="relative"
       width={["117px", "134px"]}
       height={["14px", "16px"]}

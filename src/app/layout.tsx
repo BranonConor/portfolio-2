@@ -3,6 +3,12 @@ import Script from "next/script";
 import { ColorModeScript } from "@chakra-ui/react";
 import { Providers } from "./providers";
 import { SkipToContent } from "@/components/SkipToContent";
+import {
+  PUBLIC_PROFILE_URLS,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/siteIdentity";
 
 const GA_MEASUREMENT_ID = "G-C74KV5XNVN";
 
@@ -10,9 +16,9 @@ const DEFAULT_OG_IMAGE =
   "/api/og?title=Branon%20Eusebio&subtitle=Design%20Engineer%20building%20%40%20GitHub&path=%2F";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://branon.dev"),
-  title: "Branon Eusebio",
-  description: "Design Engineer building @ GitHub",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -23,21 +29,30 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
-    title: "Branon Eusebio",
-    description: "Design Engineer building @ GitHub",
-    url: "https://branon.dev",
-    siteName: "Branon Eusebio",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_NAME,
     type: "website",
     images: [
-      { url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Branon Eusebio" },
+      { url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: SITE_NAME },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Branon Eusebio",
-    description: "Design Engineer building @ GitHub",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],
   },
+};
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: SITE_NAME,
+  url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  sameAs: PUBLIC_PROFILE_URLS,
 };
 
 export default function RootLayout({
@@ -63,6 +78,12 @@ export default function RootLayout({
       }}
     >
       <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
         <link
           rel="stylesheet"
           href="https://unpkg.com/dracula-prism/dist/css/dracula-prism.css"

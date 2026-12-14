@@ -23,6 +23,7 @@ import { ThemeModeButton } from "../ThemeModeButton";
 import { ThemeLogo } from "../ThemeLogo";
 import { SCREEN_BG, REVERSE_BOOT_STORAGE_KEY, PIXEL_CURSOR, PAPER_BG_SX } from "@/lib/consoleTheme";
 import { CARTRIDGES } from "@/lib/cartridges";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/siteIdentity";
 
 const NAME = "BRANON EUSEBIO";
 const BASE_ROLE = "DESIGN ENGINEER";
@@ -109,6 +110,10 @@ export function BootIntro() {
   // `handlePowerOffComplete`) means there's no code path that shows it
   // early by accident.
   const [cartridgeUiReady, setCartridgeUiReady] = useState(false);
+  // Server-render the same selector that becomes interactive after hydration.
+  // The layout effect below flips this before paint so reverse-boot arrivals
+  // can still keep the selector gated until their transition completes.
+  const [clientStateReady, setClientStateReady] = useState(false);
   // Gates the boot logo's backdrop specifically: flips `true` once the
   // power-on flash (see `screenOnFlashActive`) has finished revealing the
   // paper backdrop the logo sequence itself plays on.
@@ -163,6 +168,7 @@ export function BootIntro() {
   useLayoutEffect(() => {
     if (typeof window === "undefined") return;
     const hasFlag = window.sessionStorage.getItem(REVERSE_BOOT_STORAGE_KEY);
+    setClientStateReady(true);
     if (!hasFlag) {
       // Not arriving via the reverse-zoom flow (a normal fresh landing on
       // "/") — reveal the list right away rather than leaving it stuck at
@@ -515,6 +521,8 @@ export function BootIntro() {
       : phase === "select" || bootFlickLit;
   const showHomeChrome =
     phase === "select" && !screenOffFlashActive && !screenOnFlashActive;
+  const showCartridgeSelector =
+    activating === null && (!clientStateReady || cartridgeUiReady);
 
   return (
     <Box
@@ -549,7 +557,7 @@ export function BootIntro() {
       <Box
         as={Link}
         href="/"
-        aria-label="Branon Eusebio home"
+        aria-label={`${SITE_NAME} home`}
         position="fixed"
         top={4}
         left={4}
@@ -557,7 +565,6 @@ export function BootIntro() {
         display="flex"
         alignItems="center"
         justifyContent="center"
-        height="30px"
         opacity={showHomeChrome ? 0.9 : 0}
         pointerEvents={showHomeChrome ? "auto" : "none"}
         transition="opacity 0.15s ease"
@@ -569,7 +576,19 @@ export function BootIntro() {
           borderRadius: "3px",
         }}
       >
-        <ThemeLogo />
+        <Flex flexDirection="column" alignItems="flex-start" gap="2px">
+          <ThemeLogo />
+          <Text
+            as="span"
+            className={proseFont.className}
+            color="brand.textMuted"
+            fontSize={["6px", "8px"]}
+            lineHeight="1"
+            whiteSpace="nowrap"
+          >
+            {SITE_NAME} · {SITE_DESCRIPTION}
+          </Text>
+        </Flex>
       </Box>
       <Flex
         position="fixed"
@@ -766,9 +785,9 @@ export function BootIntro() {
                           }
                         : undefined
                 }
-                opacity={activating !== null || !cartridgeUiReady ? 0 : 1}
+                opacity={showCartridgeSelector ? 1 : 0}
                 transition="opacity 0.35s ease-out"
-                pointerEvents={activating !== null || !cartridgeUiReady ? "none" : "auto"}
+                pointerEvents={showCartridgeSelector ? "auto" : "none"}
               >
                 {/* The highlighted cartridge peeks out from behind/underneath
                     the picker card — tucking away and the next one untucking
