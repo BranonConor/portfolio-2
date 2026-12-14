@@ -1,11 +1,12 @@
 "use client";
 
 import { PageWrapper } from "@/components/PageWrapper";
-import { Box, Button, Flex } from "@chakra-ui/react";
+import { Button, Flex } from "@chakra-ui/react";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import ScrollButton from "@/components/blog/ScrollButton";
 import { AnimatePresence } from "framer-motion";
+import EditorialContent from "@/components/blog/EditorialContent";
 
 export default function MdxLayout({ children }: { children: React.ReactNode }) {
   const [scrollPosition, setScrollPosition] = useState(0);
@@ -57,19 +58,6 @@ export default function MdxLayout({ children }: { children: React.ReactNode }) {
           maxWidth="950px"
           alignItems="flex-start"
           justifyContent="flex-start"
-          sx={{
-            "code:not(pre > code)": {
-              color: "#61dafb",
-              bg: "#61dafb15",
-              padding: "1px 4px",
-              borderRadius: "6px",
-              fontSize: "14px",
-              fontWeight: "bold",
-            },
-            "pre[class*='language-']": {
-              borderRadius: "10px",
-            },
-          }}
         >
           <AnimatePresence>
             {scrollPosition > 128 && (
@@ -93,17 +81,9 @@ export default function MdxLayout({ children }: { children: React.ReactNode }) {
               />
             )}
           </AnimatePresence>
-          <Box
-            bg="brand.surface"
-            border="2px solid"
-            borderColor="brand.border"
-            borderRadius="10px"
-            overflow="hidden"
-            width="100%"
-            pb={[6, 8, 10]}
-          >
+          <EditorialContent accentColor="#61dafb">
             {children}
-          </Box>
+          </EditorialContent>
           <Flex>
             <Button
               mt={8}

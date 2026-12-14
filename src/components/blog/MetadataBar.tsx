@@ -10,18 +10,23 @@ interface IMetadataBarProps {
 const MetadataBar: React.FC<IMetadataBarProps> = ({ date, category }) => {
   return (
     <Flex
-      alignItems={["flex-start", "flex-start", "center"]}
-      justifyContent={"flex-start"}
-      flexDirection={["column", "column", "row"]}
+      alignItems="center"
+      justifyContent="flex-start"
+      flexDirection="row"
+      flexWrap="wrap"
       py={4}
       width="100%"
-      mt={4}
-      mb={[2, 2, 4]}
-
-      gap={2}
+      mt={3}
+      mb={[2, 3, 4]}
+      columnGap={2}
+      rowGap={2}
     >
       <Text
         as="span"
+        display="inline-flex"
+        alignItems="center"
+        flex="none"
+        whiteSpace="nowrap"
         fontSize="11px"
         py={1}
         px={3}
@@ -35,6 +40,10 @@ const MetadataBar: React.FC<IMetadataBarProps> = ({ date, category }) => {
       </Text>
       <Text
         as="span"
+        display="inline-flex"
+        alignItems="center"
+        flex="none"
+        whiteSpace="nowrap"
         fontSize="11px"
         py={1}
         px={3}

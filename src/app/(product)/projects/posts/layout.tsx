@@ -1,17 +1,17 @@
 "use client";
 
 import { PageWrapper } from "@/components/PageWrapper";
-import { Box, Button, Flex } from "@chakra-ui/react";
+import { Button, Flex } from "@chakra-ui/react";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence } from "framer-motion";
 import ScrollButton from "@/components/blog/ScrollButton";
+import EditorialContent from "@/components/blog/EditorialContent";
 
 export default function MdxLayout({ children }: { children: React.ReactNode }) {
   const [scrollPosition, setScrollPosition] = useState(0);
   const [isEndOfPage, setIsEndOfPage] = useState(false);
   const [bottomPosition, setBottomPosition] = useState(0);
-  const codeBg = "#da70d615";
   const codeColor = "#da70d6";
 
   const handleScroll = () => {
@@ -51,15 +51,7 @@ export default function MdxLayout({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <PageWrapper
-      pb={10}
-      sx={{
-        ".remark-highlight": {
-          width: "100%",
-          my: "16px",
-        },
-      }}
-    >
+    <PageWrapper pb={10}>
       <Flex justifyContent="center" width="100%">
         <Flex
           flexDirection="column"
@@ -67,19 +59,6 @@ export default function MdxLayout({ children }: { children: React.ReactNode }) {
           maxWidth="950px"
           alignItems="flex-start"
           justifyContent="flex-start"
-          sx={{
-            "code:not(pre > code)": {
-              color: codeColor,
-              bg: codeBg,
-              padding: "1px 4px",
-              borderRadius: "6px",
-              fontSize: "14px",
-              fontWeight: "bold",
-            },
-            "pre[class*='language-']": {
-              borderRadius: "10px",
-            },
-          }}
         >
           <AnimatePresence>
             {scrollPosition > 128 && (
@@ -103,17 +82,9 @@ export default function MdxLayout({ children }: { children: React.ReactNode }) {
               />
             )}
           </AnimatePresence>
-          <Box
-            bg="brand.surface"
-            border="2px solid"
-            borderColor="brand.border"
-            borderRadius="10px"
-            overflow="hidden"
-            width="100%"
-            pb={[6, 8, 10]}
-          >
+          <EditorialContent accentColor={codeColor}>
             {children}
-          </Box>
+          </EditorialContent>
           <Flex>
             <Button
               mt={8}
