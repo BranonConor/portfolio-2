@@ -13,8 +13,6 @@ import FrameStepper from "@/components/blog/FrameStepper";
 import HeroStrip from "@/components/blog/HeroStrip";
 import Note from "@/components/blog/Note";
 
-{/* The note under the title names a target release, not a shipped one. Update it once the pull request ships. */}
-
 <HeroStrip
   title="Primer Timeline Cleanup @ GitHub"
   subtitle="While moving timelines across GitHub's security products onto Primer, I simplified how Timeline draws its line and built one optional prop to decide where it ends."
@@ -22,15 +20,9 @@ import Note from "@/components/blog/Note";
   category="Design Systems"
 />
 
-<Note>
-  Target release:
-  [@primer/react 38.51.0](https://github.com/primer/react/releases) ·
-  [See the change](https://github.com/primer/react/pull/9122)
-</Note>
-
 ### ✍🏽 About Primer
 
-[Primer](https://primer.style) is GitHub's design system: the shared components, design tokens and guidelines that GitHub's interface is built from. One of those components is [`Timeline`](https://primer.style/product/components/timeline/), a vertical list of events joined by a thin line. It's open source, too, in [primer/react](https://github.com/primer/react).
+[Primer](https://primer.style) is GitHub's [open source design system](https://github.com/primer/react/pull/9122): the shared components, design tokens and guidelines that GitHub's interface is built from. One of those components is [`Timeline`](https://primer.style/product/components/timeline/), a vertical list of events joined by a thin line.
 
 <ContentImage
   image="/projects/primer-timeline-connector/cover.png"
@@ -183,3 +175,11 @@ I love this part of design engineering: being picky about two pixels so everyone
 
 Cheers,
 Branon
+
+{/* This note names a target release, not a shipped one. Update it once the pull request ships. */}
+
+<Note>
+  Target release:
+  [@primer/react 38.51.0](https://github.com/primer/react/releases) ·
+  [See the change](https://github.com/primer/react/pull/9122)
+</Note>

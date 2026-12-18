@@ -77,9 +77,6 @@ export type Project = {
   hasPassword?: boolean;
   hiddenFromFeatured?: boolean;
   inProgress?: boolean;
-  // A short label beside the title when the link isn't what the title alone
-  // suggests, like a talk's write-up listed as a case study.
-  tag?: string;
 };
 
 export const brandingProjects: Project[] = [
@@ -102,17 +99,6 @@ export const designSystemsProjects: Project[] = [
     link: "/projects/posts/primer-timeline-connector",
     // The post's note names a target release. Update it when the pull request
     // ships.
-    date: "Dec 2026",
-  },
-  {
-    title: "Security Alerts Standardization @ GitHub",
-    company: "github",
-    category: ["Design Systems", "Product"],
-    image: "/engagements/shipping-relentlessly/lightning-talk.webp",
-    // The write-up of my LGTM talk, so it's tagged as one rather than passed
-    // off as a separate article.
-    link: "/engagements/posts/shipping-relentlessly",
-    tag: "LGTM talk",
     date: "Dec 2026",
   },
   {
@@ -187,7 +173,7 @@ export const otherProjects: Project[] = [
     category: ["Hackweek", "Product"],
     image: "/projects/reimagining-github/cover.png",
     link: "/projects/posts/reimagining-github",
-    date: "Dec 2026",
+    date: "Dec 2025",
   },
   {
     title: "EZ Links @ Smartsheet",
@@ -219,6 +205,15 @@ export const aiProjects: Project[] = [
   },
 ];
 export const productProjects: Project[] = [
+  {
+    title: "Security Alerts Standardization @ GitHub",
+    company: "github",
+    category: "Product",
+    image: "/engagements/shipping-relentlessly/lightning-talk.webp",
+    // Opens the write-up of my LGTM talk, which is where this work is told.
+    link: "/engagements/posts/shipping-relentlessly",
+    date: "Dec 2026",
+  },
   {
     title: "Loading Screen Revamp @ Smartsheet",
     company: "smartsheet",

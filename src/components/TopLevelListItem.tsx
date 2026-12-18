@@ -14,7 +14,8 @@ interface TopLevelListItemProps {
   description?: string;
   leading?: React.ReactNode;
   // Square size in px for the leading slot. Set it for avatar-sized leading
-  // content: the slot shrinks to fit and the text centers against it.
+  // content: the slot shrinks to fit and the text centers against it. On
+  // phones the row also takes on the Showcase items' spacing.
   leadingSize?: number;
   external?: boolean;
   reserveExternalIconSpace?: boolean;
@@ -32,119 +33,125 @@ export const TopLevelListItem = ({
   external = false,
   reserveExternalIconSpace = false,
   badges,
-}: TopLevelListItemProps) => (
-  <ChakraLink
-    {...(external
-      ? {
-          href,
-          isExternal: true,
-          target: "_blank",
-          rel: "noopener noreferrer",
-        }
-      : { as: Link, href })}
-    role="group"
-    display="flex"
-    flexDirection="row"
-    justifyContent="space-between"
-    alignItems="flex-start"
-    gap={2}
-    position="relative"
-    paddingY={3}
-    paddingX={3}
-    borderRadius="10px"
-    border="2px solid transparent"
-    _after={{
-      content: '""',
-      position: "absolute",
-      top: 0,
-      left: 0,
-      right: 0,
-      height: "2px",
-      bg: "brand.border",
-      transition: "0.15s ease all",
-      transformOrigin: "center",
-    }}
-    _hover={{
-      textDecoration: "none",
-      bg: `${accent}14`,
-      borderColor: `${accent}55`,
-      transform: ["none", "none", "translateX(3px)"],
-      zIndex: 1,
-      _after: { transform: "scaleX(0)" },
-    }}
-    transition="0.14s ease all"
-  >
-    <Flex
-      flex={1}
-      minWidth={0}
-      pr={4}
+}: TopLevelListItemProps) => {
+  // On phones, avatar rows (the Projects case studies) take on the Showcase
+  // items' spacing so the two lists line up. Desktop keeps the roomier row.
+  const hasAvatar = Boolean(leading && leadingSize);
+
+  return (
+    <ChakraLink
+      {...(external
+        ? {
+            href,
+            isExternal: true,
+            target: "_blank",
+            rel: "noopener noreferrer",
+          }
+        : { as: Link, href })}
+      role="group"
+      display="flex"
+      flexDirection="row"
+      justifyContent="space-between"
+      alignItems="flex-start"
       gap={2}
       position="relative"
-      alignItems={leading && leadingSize ? "center" : undefined}
+      paddingY={hasAvatar ? [2.5, 2.5, 3] : 3}
+      paddingX={3}
+      borderRadius="10px"
+      border="2px solid transparent"
+      _after={{
+        content: '""',
+        position: "absolute",
+        top: 0,
+        left: hasAvatar ? [2, 2, 0] : 0,
+        right: hasAvatar ? [2, 2, 0] : 0,
+        height: "2px",
+        bg: "brand.border",
+        transition: "0.15s ease all",
+        transformOrigin: "center",
+      }}
+      _hover={{
+        textDecoration: "none",
+        bg: `${accent}14`,
+        borderColor: `${accent}55`,
+        transform: ["none", "none", "translateX(3px)"],
+        zIndex: 1,
+        _after: { transform: "scaleX(0)" },
+      }}
+      transition="0.14s ease all"
     >
-      {leading ? (
-        <Flex
-          width={`${leadingSize ?? 44}px`}
-          height={`${leadingSize ?? 44}px`}
-          flexShrink={0}
-          alignItems="center"
-          justifyContent="center"
-          overflow="hidden"
-          aria-hidden="true"
-        >
-          {leading}
-        </Flex>
-      ) : (
-        <HoverArrow color={accent} />
-      )}
-      <Box
+      <Flex
+        flex={1}
         minWidth={0}
-        transition="transform 0.14s ease"
-        _groupHover={
-          leading
-            ? undefined
-            : { transform: ["none", "none", `translateX(${HOVER_ARROW_SHIFT})`] }
-        }
+        pr={4}
+        gap={hasAvatar ? [2.5, 2.5, 2] : 2}
+        position="relative"
+        alignItems={hasAvatar ? "center" : undefined}
       >
-        <Flex alignItems="center" gap={2} flexWrap="wrap">
-          <Text textStyle="listTitle">{title}</Text>
-          <Box display={["none", "none", "block"]}>{badges}</Box>
-        </Flex>
-        {description && (
-          <Text fontSize="12px" color="brand.textMuted" lineHeight="1.6" mt={1}>
-            {description}
-          </Text>
-        )}
-        {meta && (
-          <Text textStyle="listMeta" mt={0.5} display={["block", "block", "none"]}>
-            {meta}
-          </Text>
-        )}
-      </Box>
-    </Flex>
-    {(meta || external || reserveExternalIconSpace) && (
-      <Flex flexShrink={0} alignItems="center" gap={2} alignSelf="stretch">
-        {meta && (
-          <Text
-            textStyle="listMeta"
-            display={["none", "none", "block"]}
-            whiteSpace="nowrap"
-          >
-            {meta}
-          </Text>
-        )}
-        {(external || reserveExternalIconSpace) && (
-          <Box
-            boxSize={3}
+        {leading ? (
+          <Flex
+            width={`${leadingSize ?? 44}px`}
+            height={`${leadingSize ?? 44}px`}
             flexShrink={0}
-            display="flex"
             alignItems="center"
             justifyContent="center"
+            overflow="hidden"
+            aria-hidden="true"
           >
-            {external && <ExternalLinkIcon boxSize={3} color="brand.textMuted" />}
-          </Box>
+            {leading}
+          </Flex>
+        ) : (
+          <HoverArrow color={accent} />
         )}
+        <Box
+          minWidth={0}
+          transition="transform 0.14s ease"
+          _groupHover={
+            leading
+              ? undefined
+              : { transform: ["none", "none", `translateX(${HOVER_ARROW_SHIFT})`] }
+          }
+        >
+          <Flex alignItems="center" gap={2} flexWrap="wrap">
+            <Text textStyle="listTitle">{title}</Text>
+            <Box display={["none", "none", "block"]}>{badges}</Box>
+          </Flex>
+          {description && (
+            <Text fontSize="12px" color="brand.textMuted" lineHeight="1.6" mt={1}>
+              {description}
+            </Text>
+          )}
+          {meta && (
+            <Text textStyle="listMeta" mt={0.5} display={["block", "block", "none"]}>
+              {meta}
+            </Text>
+          )}
+        </Box>
       </Flex>
-    )}
-  </ChakraLink>
-);
+      {(meta || external || reserveExternalIconSpace) && (
+        <Flex flexShrink={0} alignItems="center" gap={2} alignSelf="stretch">
+          {meta && (
+            <Text
+              textStyle="listMeta"
+              display={["none", "none", "block"]}
+              whiteSpace="nowrap"
+            >
+              {meta}
+            </Text>
+          )}
+          {(external || reserveExternalIconSpace) && (
+            <Box
+              boxSize={3}
+              flexShrink={0}
+              display="flex"
+              alignItems="center"
+              justifyContent="center"
+            >
+              {external && <ExternalLinkIcon boxSize={3} color="brand.textMuted" />}
+            </Box>
+          )}
+        </Flex>
+      )}
+    </ChakraLink>
+  );
+};

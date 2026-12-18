@@ -184,11 +184,12 @@ export default function About() {
             mb={5}
             lineHeight="1.7"
           >
-            From neuroscience to building technology, my passion for the human
-            experience is the driving force in my life. As a design engineer,
-            I work at the forefront of AI-driven development of tech products,
-            specializing in design systems, accessibility, prototyping, and
-            general frontend product work.
+            I&apos;m a design engineer with two main focuses: ship awesome
+            experiences in products loved by hundreds of millions of people,
+            and explore how AI transforms the way we design, build, and
+            experience technology. Across product engineering, prototyping,
+            design systems, accessibility, and AI x design experimentation, I
+            ship relentlessly and explore enthusiastically.
           </Text>
           <Text
             as="p"
