@@ -1,6 +1,11 @@
 "use client";
 
-import { Box, Image, Text } from "@chakra-ui/react";
+import { Box, Image, Text, type BoxProps } from "@chakra-ui/react";
+
+// How far an avatar sits below the top of the text beside it. Letters start a
+// few pixels below the top of their line, so this puts the first line's visible
+// top almost level with the avatar's top edge.
+export const AVATAR_TEXT_OFFSET = "3px";
 
 interface ProjectAvatarProps {
   icon?: string;
@@ -16,6 +21,8 @@ interface ProjectAvatarProps {
   // Gives the image a spoken name and keeps the avatar visible to screen
   // readers. Leave it out when the company is already written next to it.
   alt?: string;
+  // Space above the avatar, for rows that top-align it with their text.
+  mt?: BoxProps["mt"];
 }
 
 /**
@@ -31,6 +38,7 @@ export const ProjectAvatar: React.FC<ProjectAvatarProps> = ({
   size = 32,
   label,
   alt,
+  mt,
 }) => {
   const scale = size / 32;
   const art = `${Math.round((iconSize ? parseInt(iconSize, 10) : 18) * scale)}px`;
@@ -39,6 +47,7 @@ export const ProjectAvatar: React.FC<ProjectAvatarProps> = ({
       width={`${size}px`}
       height={`${size}px`}
       minWidth={`${size}px`}
+      mt={mt}
       borderRadius={size >= 32 ? "6px" : "4px"}
       border={size >= 32 ? "2px solid" : "1px solid"}
       borderColor="brand.border"

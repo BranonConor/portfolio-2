@@ -14,7 +14,7 @@ import { PageHeading } from "@/components/PageHeading";
 import { RetroCard } from "@/components/RetroCard";
 import { SectionHeading } from "@/components/SectionHeading";
 import { TopLevelListItem } from "@/components/TopLevelListItem";
-import { ProjectAvatar } from "@/components/ProjectAvatar";
+import { ProjectAvatar, AVATAR_TEXT_OFFSET } from "@/components/ProjectAvatar";
 import { LiveDot } from "@/components/LiveDot";
 import { HoverArrow, HOVER_ARROW_SHIFT } from "@/components/HoverArrow";
 import Link from "next/link";
@@ -133,6 +133,7 @@ const RoleRow = ({
       iconBg={role.logoBg}
       iconSize={role.logoSize}
       alt={role.logoAlt || role.company}
+      mt={AVATAR_TEXT_OFFSET}
     />
     {/* The live dot is pinned to the row's right edge, so it sits in the same
         place whether the title fits on one line or wraps. */}

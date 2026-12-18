@@ -15,7 +15,7 @@ import { RetroCard } from "@/components/RetroCard";
 import { RetroFilterMenu } from "@/components/RetroFilterMenu";
 import { RetroFilterPill } from "@/components/RetroFilterPill";
 import { PROJECTS_CHIP_PADDING_X } from "@/components/retroChip";
-import { ProjectAvatar } from "@/components/ProjectAvatar";
+import { ProjectAvatar, AVATAR_TEXT_OFFSET } from "@/components/ProjectAvatar";
 import { HappyMachinesFeature } from "@/components/HappyMachinesFeature";
 import { SectionHeading } from "@/components/SectionHeading";
 import { TopLevelListItem } from "@/components/TopLevelListItem";
@@ -206,12 +206,13 @@ export default function Projects() {
                 }}
                 transition="0.14s ease all"
               >
-                <Flex alignItems="center" gap={2.5} flex={1} minWidth={0}>
+                <Flex alignItems="flex-start" gap={2.5} flex={1} minWidth={0}>
                   <ProjectAvatar
                     icon={item.icon}
                     emoji={item.emoji}
                     iconBg={item.iconBg}
                     iconSize={item.iconSize}
+                    mt={AVATAR_TEXT_OFFSET}
                   />
                   <Box minWidth={0}>
                     <Flex alignItems="center" gap={2}>

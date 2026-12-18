@@ -4,6 +4,7 @@ import { ExternalLinkIcon } from "@chakra-ui/icons";
 import { Box, Flex, Link as ChakraLink, Text } from "@chakra-ui/react";
 import Link from "next/link";
 import { HoverArrow, HOVER_ARROW_SHIFT } from "@/components/HoverArrow";
+import { AVATAR_TEXT_OFFSET } from "@/components/ProjectAvatar";
 
 interface TopLevelListItemProps {
   // Can carry visually hidden text, e.g. a company the avatar stands for.
@@ -14,8 +15,10 @@ interface TopLevelListItemProps {
   description?: string;
   leading?: React.ReactNode;
   // Square size in px for the leading slot. Set it for avatar-sized leading
-  // content: the slot shrinks to fit and the text centers against it. On
-  // phones the row also takes on the Showcase items' spacing.
+  // content: the slot shrinks to fit. On phones the row then takes on the
+  // Showcase items' spacing, with the avatar at the top and the text wrapping
+  // out to the row's edge, as in the About experience rows. On wider screens
+  // the text centers against the avatar.
   leadingSize?: number;
   external?: boolean;
   reserveExternalIconSpace?: boolean;
@@ -35,7 +38,9 @@ export const TopLevelListItem = ({
   badges,
 }: TopLevelListItemProps) => {
   // On phones, avatar rows (the Projects case studies) take on the Showcase
-  // items' spacing so the two lists line up. Desktop keeps the roomier row.
+  // items' spacing so the two lists line up, with the avatar at the top and the
+  // text free to wrap out to the row's edge, like the About experience rows.
+  // Desktop keeps the roomier row with the text centered on the avatar.
   const hasAvatar = Boolean(leading && leadingSize);
 
   return (
@@ -83,10 +88,10 @@ export const TopLevelListItem = ({
       <Flex
         flex={1}
         minWidth={0}
-        pr={4}
+        pr={hasAvatar ? [0, 0, 4] : 4}
         gap={hasAvatar ? [2.5, 2.5, 2] : 2}
         position="relative"
-        alignItems={hasAvatar ? "center" : undefined}
+        alignItems={hasAvatar ? ["flex-start", "flex-start", "center"] : undefined}
       >
         {leading ? (
           <Flex
@@ -96,6 +101,7 @@ export const TopLevelListItem = ({
             alignItems="center"
             justifyContent="center"
             overflow="hidden"
+            mt={hasAvatar ? [AVATAR_TEXT_OFFSET, AVATAR_TEXT_OFFSET, 0] : undefined}
             aria-hidden="true"
           >
             {leading}
@@ -129,7 +135,19 @@ export const TopLevelListItem = ({
         </Box>
       </Flex>
       {(meta || external || reserveExternalIconSpace) && (
-        <Flex flexShrink={0} alignItems="center" gap={2} alignSelf="stretch">
+        <Flex
+          flexShrink={0}
+          // On phones an avatar row's meta sits under the title, so this side
+          // is empty and shouldn't hold back the text.
+          display={
+            hasAvatar && !external && !reserveExternalIconSpace
+              ? ["none", "none", "flex"]
+              : "flex"
+          }
+          alignItems="center"
+          gap={2}
+          alignSelf="stretch"
+        >
           {meta && (
             <Text
               textStyle="listMeta"
