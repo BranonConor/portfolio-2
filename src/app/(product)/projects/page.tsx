@@ -327,15 +327,40 @@ export default function Projects() {
                       {/* The avatar is hidden from screen readers, so the
                           company is always spoken as text. */}
                       <VisuallyHidden> @ {owner.name}</VisuallyHidden>
+                      {/* In the title rather than the badges, which phones
+                          hide, so the label shows at every width. */}
+                      {project.tag && (
+                        <Box
+                          as="span"
+                          ml={2}
+                          px={2}
+                          py={0.5}
+                          fontSize="10px"
+                          fontWeight="600"
+                          letterSpacing="0.02em"
+                          lineHeight="1.4"
+                          color="brand.textMuted"
+                          bg="#da70d61a"
+                          border="1px solid"
+                          borderColor="#da70d655"
+                          borderRadius="4px"
+                          whiteSpace="nowrap"
+                          verticalAlign="middle"
+                        >
+                          {project.tag}
+                        </Box>
+                      )}
                     </>
                   }
                   accent="#da70d6"
                   leading={<ProjectAvatar {...owner} label={owner.name} />}
                   leadingSize={32}
+                  // A no-break space keeps "Dec 2026" together so a long
+                  // category list never leaves the year alone on a line.
                   meta={`${(Array.isArray(project.category)
                     ? project.category
                     : [project.category]
-                  ).join(", ")} · ${project.date}`}
+                  ).join(", ")} · ${project.date.replace(/ /g, "\u00a0")}`}
                   badges={
                     <>
                       {project.hasPassword && (

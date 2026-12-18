@@ -32,6 +32,7 @@ const ACTIVE_Y = -14;
 
 const BREADCRUMB_LABEL_OVERRIDES: Record<string, string> = {
   "/about/pokemon": "Pokémon Collection",
+  "/projects/posts/primer-timeline-connector": "Primer Timeline Cleanup",
 };
 
 const BREADCRUMB_WORD_OVERRIDES: Record<string, string> = {

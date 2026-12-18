@@ -7,6 +7,8 @@ type IContentImageProps = {
   image: string;
   caption?: string;
   alt?: string;
+  // Opt in for images near the top of a page so they load first.
+  priority?: boolean;
 } & (
   | { width: number; height: number }
   | { width?: never; height?: never }
@@ -18,6 +20,7 @@ const ContentImage: React.FC<IContentImageProps> = ({
   alt,
   width,
   height,
+  priority,
 }) => {
   return (
     <Box px={[4, 5, 6]}>
@@ -37,6 +40,7 @@ const ContentImage: React.FC<IContentImageProps> = ({
             alt={alt ?? caption ?? ""}
             width={width}
             height={height}
+            priority={priority}
             sizes="(max-width: 950px) calc(100vw - 64px), 900px"
             style={{ display: "block", width: "100%", height: "auto" }}
           />

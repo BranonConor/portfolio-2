@@ -1,0 +1,185 @@
+import { buildPageMetadata } from "@/lib/pageMetadata";
+
+export const metadata = buildPageMetadata({
+  title: "Primer Timeline Cleanup @ GitHub",
+  description:
+    "While moving timelines across GitHub's security products onto Primer, I simplified how Timeline draws its line and built one optional prop to decide where it ends.",
+  path: "/projects/posts/primer-timeline-connector",
+});
+
+import BeforeAfter from "@/components/blog/BeforeAfter";
+import ContentImage from "@/components/blog/ContentImage";
+import FrameStepper from "@/components/blog/FrameStepper";
+import HeroStrip from "@/components/blog/HeroStrip";
+import Note from "@/components/blog/Note";
+
+{/* The note under the title names a target release, not a shipped one. Update it once the pull request ships. */}
+
+<HeroStrip
+  title="Primer Timeline Cleanup @ GitHub"
+  subtitle="While moving timelines across GitHub's security products onto Primer, I simplified how Timeline draws its line and built one optional prop to decide where it ends."
+  date="Dec 2026"
+  category="Design Systems"
+/>
+
+<Note>
+  Target release:
+  [@primer/react 38.51.0](https://github.com/primer/react/releases) ·
+  [See the change](https://github.com/primer/react/pull/9122)
+</Note>
+
+### ✍🏽 About Primer
+
+[Primer](https://primer.style) is GitHub's design system: the shared components, design tokens and guidelines that GitHub's interface is built from. One of those components is [`Timeline`](https://primer.style/product/components/timeline/), a vertical list of events joined by a thin line. It's open source, too, in [primer/react](https://github.com/primer/react).
+
+<ContentImage
+  image="/projects/primer-timeline-connector/cover.png"
+  alt="A cute black cat-like character with a round pink face, big purple eyes and a small smile, floating over a bright blue pixel-art background dotted with green, purple and gray squares."
+  width={1920}
+  height={1080}
+  priority
+/>
+
+### 👀 Wait, where's that line going?
+
+I was moving timelines across GitHub's security products onto Primer's `Timeline` when one tiny thing caught my eye. Picture a delegated dismissal: someone asks to dismiss an alert, and a reviewer approves or denies the request. The request and the review can each carry a comment, so some events have words under them and some don't. After the last event, the thin line kept going, like more was on the way. There wasn't. The alert was closed.
+
+<BeforeAfter
+  title="A closed alert, before and after"
+  before={{
+    src: "/projects/primer-timeline-connector/hero-before.png",
+    alt: "A made-up alert history with three events: opened, a contributor's request to dismiss with a short comment, and a reviewer approving and closing with a longer comment. A thin gray line starts above the first badge and runs all the way past the red closed badge and its comment.",
+  }}
+  after={{
+    src: "/projects/primer-timeline-connector/hero-after.png",
+    alt: "The same alert history. The line starts at the first badge, connects each badge to the next past the comments, and ends at the red closed badge.",
+  }}
+  width={712}
+  height={676}
+  caption="My made-up dismissal example, drawn with Primer's public Timeline styles. I swapped the text into the public Storybook example."
+/>
+
+### 🧵 One line per badge
+
+The cause was how the line was built. Each event drew one full-height line, but the connection between two badges was shared by two events: the bottom of one row drew part of it, and the top of the next row finished it. That made the ending hard to control, because the stretch below the last badge was stuck to the piece that connects it to the badge above, and it grew with the comment under it.
+
+So I changed how each event draws its line. With my change, each badge draws one line down to the next. Stopping at the last badge means switching off just its line, and the one coming into it stays put.
+
+<FrameStepper
+  frames={[
+    {
+      src: "/projects/primer-timeline-connector/diagram-1-before.png",
+      label: "Before",
+      alt: "The made-up alert history with each event's line tinted. Orange covers the whole first row, indigo the whole second row, and orange again the whole third row, so the line between two badges is half one color and half the other. The last orange line keeps going below the red closed badge.",
+      caption: "Before: two rows built each connection. The bottom of one drew part of it, the top of the next finished it.",
+    },
+    {
+      src: "/projects/primer-timeline-connector/diagram-2-one-line.png",
+      label: "One line each",
+      alt: "The same history. Each badge now has one line running down to the next badge: orange from the first badge to the second, indigo from the second to the third, and orange below the red closed badge.",
+      caption: "After: each badge draws one line down to the next.",
+    },
+    {
+      src: "/projects/primer-timeline-connector/diagram-3-last-off.png",
+      label: "Last line off",
+      alt: "The same history with the last line switched off. Orange and indigo lines still connect the first three badges, and nothing runs below the red closed badge.",
+      caption: "To stop at the last badge, switch off just its line. The one coming into it stays.",
+    },
+  ]}
+  width={712}
+  height={676}
+  title="How the line is drawn"
+  note="The colors are just my highlighter: each one is a single row's line, thickened so you can see where it starts and stops."
+/>
+
+### 💡 One small prop, not a pile of switches
+
+My first idea was a switch on every event: "does my line keep going?" But that's a lot of API, and whoever built the page would have to track which event was last as new ones arrived. The existing `clipSidebar` can trim the end, but it changes spacing along with it. A longer comment shouldn't decide where the line ends, and the ending shouldn't be tangled up with spacing. It's really one question for the whole timeline, so I added one optional prop, `showTrailingConnector`.
+
+Leave it out and nothing changes. Set it to `false` and the line stops at the last badge, or `true` and it keeps going. `Timeline` doesn't know anything about alerts, so the product decides:
+
+```tsx
+<Timeline showTrailingConnector={!isClosed}>
+```
+
+Reopen the alert and the old last badge connects to the new event on its own.
+
+<FrameStepper
+  frames={[
+    {
+      src: "/projects/primer-timeline-connector/reopen-closed.png",
+      label: "Closed",
+      alt: "The made-up dismissal history ending with a red closed badge and its comment. The line stops at the closed badge.",
+      caption: "Closed: the line stops at the last badge.",
+    },
+    {
+      src: "/projects/primer-timeline-connector/reopen-reopened.png",
+      label: "Reopened",
+      alt: "The same history with a fourth event: a green reopened badge and a short comment. The line now runs from the red closed badge down to the green reopened badge and continues below it.",
+      caption: "Reopened: a new event appears and the line connects to it.",
+    },
+  ]}
+  width={712}
+  height={850}
+  title="Closed to reopened"
+  note="It loops while it's on screen, pauses on request, and stays still if your device asks for reduced motion."
+/>
+
+### 🔍 Then I squinted at screenshots
+
+Zooming in caught two tiny bugs. First, the new line showed through small see-through icons, so I hid it behind them.
+
+<BeforeAfter
+  title="Close-up: a see-through icon"
+  before={{
+    src: "/projects/primer-timeline-connector/icon-before.png",
+    alt: "Close-up of a small see-through reopened icon above a red warning badge. A faint gray line passes through the bottom half of the icon.",
+  }}
+  after={{
+    src: "/projects/primer-timeline-connector/icon-after.png",
+    alt: "The same close-up. The line now starts below the icon, so the icon is clean.",
+  }}
+  width={368}
+  height={560}
+  panelWidth={200}
+  compact
+  beforeLabel="Bug"
+  afterLabel="Fixed"
+  highlight={{ x: 50, y: 21.5, size: 52 }}
+  caption="The “bug” panel is recreated by switching the fix off in the public story."
+/>
+
+Second, the divider. When a timeline has a deliberate break, the line should run down to the divider, stop, and start again at the next badge. That took three tries.
+
+<FrameStepper
+  frames={[
+    {
+      src: "/projects/primer-timeline-connector/divider-1.png",
+      label: "Ran through",
+      alt: "Close-up: a red closed badge, a horizontal divider, then a small reopened icon and a red warning badge. A purple arrow points at the divider, where the gray line runs straight across it toward the reopened icon.",
+      caption: "Try one: the line ran straight through the divider.",
+    },
+    {
+      src: "/projects/primer-timeline-connector/divider-2.png",
+      label: "Stopped early",
+      alt: "The same close-up. The gray line below the red closed badge is gone, and the purple arrow points at the empty space above the divider.",
+      caption: "Try two: I stopped it at the badge. Oops, now it stopped too soon.",
+    },
+    {
+      src: "/projects/primer-timeline-connector/divider-3.png",
+      label: "Just right",
+      alt: "The same close-up. The gray line runs from the red closed badge down to the divider and stops, and a short line starts again below the divider at the reopened icon.",
+      caption: "Try three: it runs right up to the divider, then starts again below it.",
+    },
+  ]}
+  width={816}
+  height={468}
+  maxWidth="560px"
+  title="Three tries at the divider"
+  note="Close-ups from Primer's public Storybook as the work changed. Follow the purple arrow."
+/>
+
+I love this part of design engineering: being picky about two pixels so everyone else can just trust the line. [See the pull request →](https://github.com/primer/react/pull/9122)
+
+Cheers,
+Branon
