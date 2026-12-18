@@ -70,12 +70,19 @@ const SILENT_WAV_DATA_URI =
  */
 const BASE_MASTER_GAIN = 0.9;
 
+// The navigation blip's peak level. The home screen's cartridge reel plays
+// it a little louder (about +3 dB), since a tick per scrolled cartridge is
+// easy to lose under the boot sounds. Everywhere else it stays as it was.
+const MOVE_BLIP_PEAK = 0.07;
+export const REEL_TICK_PEAK = 0.1;
+
 export function useBootChime() {
   const chainRef = useRef<Chain | null>(null);
   const noiseBufferRef = useRef<AudioBuffer | null>(null);
   const mutedRef = useRef(sharedMuted);
   const [muted, setMuted] = useState(sharedMuted);
   const sessionUnlockElRef = useRef<HTMLAudioElement | null>(null);
+  const resumingRef = useRef(false);
 
   // Pick up the persisted preference on mount (sharedMuted is only known
   // once we're on the client), and stay in sync with every other mounted
@@ -179,36 +186,54 @@ export function useBootChime() {
    * single short dry sine tone. Deliberately bypasses the shared shimmer/
    * delay chain (routed straight to `ctx.destination`) since that reverb
    * tail reads as muddy/echoey for a rapid, repeated UI sound like this.
+   *
+   * It never waits on a locked audio context. A scroll isn't a gesture the
+   * browser accepts for starting audio, and every tick waiting for the
+   * unlock would sound at once when it finally came. So while the context
+   * isn't running a tick is simply dropped, unless a real gesture is in
+   * progress (then it resumes the context once and plays).
    */
-  const playMoveBlip = useCallback(async () => {
-    const chain = getChain();
-    if (!chain || mutedRef.current) return;
-    if (chain.ctx.state !== "running") {
-      try {
-        await chain.ctx.resume();
-      } catch {
-        return;
+  const playMoveBlip = useCallback(
+    async (peak: number = MOVE_BLIP_PEAK) => {
+      if (mutedRef.current) return;
+      const activation = navigator.userActivation;
+      // Until someone has clicked, tapped or pressed a key the browser won't
+      // start audio, so don't set it up yet.
+      if (!chainRef.current && activation && !activation.hasBeenActive) return;
+      const chain = getChain();
+      if (!chain) return;
+      if (chain.ctx.state !== "running") {
+        if (resumingRef.current || (activation && !activation.isActive)) return;
+        resumingRef.current = true;
+        try {
+          await chain.ctx.resume();
+        } catch {
+          return;
+        } finally {
+          resumingRef.current = false;
+        }
       }
-    }
-    if (chain.ctx.state !== "running") return;
-    const { ctx } = chain;
-    const start = ctx.currentTime + 0.002;
-    const duration = 0.05;
+      if (chain.ctx.state !== "running") return;
+      const { ctx } = chain;
+      const start = ctx.currentTime + 0.002;
+      const duration = 0.05;
 
-    const osc = ctx.createOscillator();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(880, start);
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, start);
 
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(0.07, start + 0.005);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(peak, start + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
 
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(start);
-    osc.stop(start + duration + 0.02);
-  }, [getChain]);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    },
+    [getChain]
+  );
 
   /** Soft ascending twinkle for the letter at `index` of `total` landing. */
   const playLetterTwinkle = useCallback(

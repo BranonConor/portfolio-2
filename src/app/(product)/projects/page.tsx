@@ -1,28 +1,43 @@
 "use client";
 
-import { Flex, Text, Box, Image, Link as ChakraLink } from "@chakra-ui/react";
+import {
+  Flex,
+  Text,
+  Box,
+  Link as ChakraLink,
+  VisuallyHidden,
+  visuallyHiddenStyle,
+} from "@chakra-ui/react";
 import { ExternalLinkIcon } from "@chakra-ui/icons";
 import { PageWrapper } from "@/components/PageWrapper";
 import { PageHeading } from "@/components/PageHeading";
 import { RetroCard } from "@/components/RetroCard";
+import { RetroFilterMenu } from "@/components/RetroFilterMenu";
 import { RetroFilterPill } from "@/components/RetroFilterPill";
+import { PROJECTS_CHIP_PADDING_X } from "@/components/retroChip";
+import { ProjectAvatar } from "@/components/ProjectAvatar";
+import { HappyMachinesFeature } from "@/components/HappyMachinesFeature";
 import { SectionHeading } from "@/components/SectionHeading";
 import { TopLevelListItem } from "@/components/TopLevelListItem";
-import Link from "next/link";
 import {
   brandingProjects,
   designSystemsProjects,
   a11yProjects,
   otherProjects,
   productProjects,
-  sideProjects,
+  aiProjects,
   showcaseItems,
+  showcaseFeature,
+  companies,
+  companyLabel,
+  type CompanyKey,
+  type Project,
 } from "./consts";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 const categories = [
   { key: "featured", label: "Featured" },
-  { key: "Side Projects", label: "Side Projects" },
+  { key: "AI", label: "AI" },
   { key: "Design Systems", label: "Design Systems" },
   { key: "Product", label: "Product" },
   { key: "A11y", label: "Accessibility" },
@@ -73,8 +88,8 @@ const parseProjectDate = (input: string): number => {
   return Number.isNaN(fallback) ? 0 : fallback;
 };
 
-const allProjects = [
-  ...sideProjects,
+const allProjects: Project[] = [
+  ...aiProjects,
   ...designSystemsProjects,
   ...productProjects,
   ...a11yProjects,
@@ -82,20 +97,53 @@ const allProjects = [
   ...brandingProjects,
 ].sort((a, b) => parseProjectDate(b.date) - parseProjectDate(a.date));
 
+// Menu order is the order companies are declared in consts.
+const companyKeys = Object.keys(companies) as CompanyKey[];
+
+const inCategory = (project: Project, filter: string) =>
+  filter === "featured" ||
+  (Array.isArray(project.category)
+    ? project.category.includes(filter)
+    : project.category === filter);
+
+// "@ Company" is redundant next to the company's avatar, so the list drops it.
+// The canonical title stays untouched in consts and on the post itself.
+const listTitle = (project: Project) => {
+  const suffix = ` @ ${companies[project.company].name}`;
+  return project.title.endsWith(suffix)
+    ? project.title.slice(0, -suffix.length)
+    : project.title;
+};
+
 export default function Projects() {
   const [currentFilter, setCurrentFilter] = useState("featured");
+  const [company, setCompany] = useState<CompanyKey | "">("");
 
-  const filteredProjects =
-    currentFilter === "featured"
-      ? allProjects.filter(
-          (project) =>
-            !("hiddenFromFeatured" in project && project.hiddenFromFeatured),
-        )
-      : allProjects.filter((p) =>
-          Array.isArray(p.category)
-            ? p.category.includes(currentFilter)
-            : p.category === currentFilter,
-        );
+  // Featured hides some older work. Picking a company is a deliberate ask for
+  // that company's work, so it shows everything for them, hidden or not.
+  const filteredProjects = allProjects.filter(
+    (project) =>
+      inCategory(project, currentFilter) &&
+      (company
+        ? project.company === company
+        : currentFilter !== "featured" || !project.hiddenFromFeatured),
+  );
+
+  const companyOptions = companyKeys.map((key) => ({
+    value: key,
+    label: companyLabel(key),
+    count: allProjects.filter(
+      (project) => project.company === key && inCategory(project, currentFilter),
+    ).length,
+    icon: <ProjectAvatar {...companies[key]} size={20} />,
+  }));
+
+  const categoryLabel =
+    categories.find((cat) => cat.key === currentFilter)?.label ?? currentFilter;
+  const companyName = company ? companyLabel(company) : "";
+  const countText = `${filteredProjects.length} ${
+    filteredProjects.length === 1 ? "case study" : "case studies"
+  }`;
 
   return (
     <PageWrapper>
@@ -111,6 +159,9 @@ export default function Projects() {
           </Box>
 
           <SectionHeading title="Showcase" color="#da70d6" mx={5} mt={5} />
+          <Box mx={5} mb={3}>
+            <HappyMachinesFeature {...showcaseFeature} />
+          </Box>
           <Flex
             flexDirection="column"
             gap={0}
@@ -156,34 +207,12 @@ export default function Projects() {
                 transition="0.14s ease all"
               >
                 <Flex alignItems="center" gap={2.5} flex={1} minWidth={0}>
-                  <Box
-                    width="32px"
-                    height="32px"
-                    minWidth="32px"
-                    borderRadius="6px"
-                    border="2px solid"
-                    borderColor="brand.border"
-                    bg={item.iconBg}
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="center"
-                    overflow="hidden"
-                    aria-hidden="true"
-                  >
-                    {"emoji" in item ? (
-                      <Text as="span" fontSize="15px" lineHeight="1">
-                        {item.emoji}
-                      </Text>
-                    ) : (
-                      <Image
-                        src={item.icon}
-                        alt=""
-                        boxSize={"iconSize" in item ? item.iconSize : "18px"}
-                        objectFit="contain"
-                        borderRadius="3px"
-                      />
-                    )}
-                  </Box>
+                  <ProjectAvatar
+                    icon={item.icon}
+                    emoji={item.emoji}
+                    iconBg={item.iconBg}
+                    iconSize={item.iconSize}
+                  />
                   <Box minWidth={0}>
                     <Flex alignItems="center" gap={2}>
                       <Text textStyle="listTitle">{item.title}</Text>
@@ -217,17 +246,41 @@ export default function Projects() {
 
         <RetroCard p={5} mt={4}>
           <SectionHeading title="Case Studies" color="#da70d6" />
-          <Flex flexWrap="wrap" alignItems="center" gap={2} pt={1} pb={4}>
+          <Flex flexWrap="wrap" alignItems="center" gap={2} pt={1} pb={company ? 2 : 4}>
             {categories.map((cat) => (
-              <RetroFilterPill
-                key={cat.key}
-                label={cat.label}
-                color="#da70d6"
-                active={currentFilter === cat.key}
-                onClick={() => setCurrentFilter(cat.key)}
-              />
+              <Fragment key={cat.key}>
+                <RetroFilterPill
+                  label={cat.label}
+                  color="#da70d6"
+                  active={currentFilter === cat.key}
+                  onClick={() => setCurrentFilter(cat.key)}
+                  paddingX={PROJECTS_CHIP_PADDING_X}
+                />
+                {cat.key === "featured" && (
+                  <RetroFilterMenu
+                    label="Company"
+                    allLabel="All companies"
+                    options={companyOptions}
+                    value={company}
+                    onChange={(next) => setCompany(next as CompanyKey | "")}
+                    color="#da70d6"
+                    paddingX={PROJECTS_CHIP_PADDING_X}
+                  />
+                )}
+              </Fragment>
             ))}
           </Flex>
+          {company && (
+            <Text
+              textStyle="listMeta"
+              role="status"
+              pb={3}
+            >
+              {currentFilter === "featured"
+                ? `Showing all ${countText} at ${companyName}`
+                : `Showing ${countText} in ${categoryLabel} at ${companyName}`}
+            </Text>
+          )}
 
           <Flex
             flexDirection="column"
@@ -238,32 +291,85 @@ export default function Projects() {
               "& > *:hover + *::after": { transform: "scaleX(0)" },
             }}
           >
-            {filteredProjects.map((project) => (
-              <TopLevelListItem
-                key={project.title}
-                href={project.link}
-                title={project.title}
-                accent="#da70d6"
-                meta={`${(Array.isArray(project.category)
-                  ? project.category
-                  : [project.category]
-                ).join(", ")} · ${project.date}`}
-                badges={
-                  <>
-                    {(project as { hasPassword?: boolean }).hasPassword && (
-                      <Text fontSize="11px" opacity={0.5}>
-                        🔒
-                      </Text>
-                    )}
-                    {(project as { inProgress?: boolean }).inProgress && (
-                      <Text fontSize="10px" color="#b7791f">
-                        IN PROG
-                      </Text>
-                    )}
-                  </>
-                }
-              />
-            ))}
+            {filteredProjects.map((project) => {
+              const owner = companies[project.company];
+              const visibleTitle = listTitle(project);
+              return (
+                <TopLevelListItem
+                  key={project.title}
+                  href={project.link}
+                  title={
+                    <>
+                      {project.mobileTitle ? (
+                        <>
+                          {/* Phones show the short label. The full title
+                              stays in the link's name for screen readers. */}
+                          <Box
+                            as="span"
+                            sx={{
+                              "@media screen and (max-width: 29.99em)":
+                                visuallyHiddenStyle,
+                            }}
+                          >
+                            {visibleTitle}
+                          </Box>
+                          <Box
+                            as="span"
+                            aria-hidden="true"
+                            display={["inline", "none"]}
+                          >
+                            {project.mobileTitle}
+                          </Box>
+                        </>
+                      ) : (
+                        visibleTitle
+                      )}
+                      {/* The avatar is hidden from screen readers, so the
+                          company is always spoken as text. */}
+                      <VisuallyHidden> @ {owner.name}</VisuallyHidden>
+                    </>
+                  }
+                  accent="#da70d6"
+                  leading={<ProjectAvatar {...owner} label={owner.name} />}
+                  leadingSize={32}
+                  meta={`${(Array.isArray(project.category)
+                    ? project.category
+                    : [project.category]
+                  ).join(", ")} · ${project.date}`}
+                  badges={
+                    <>
+                      {project.hasPassword && (
+                        <Text fontSize="11px" opacity={0.5}>
+                          🔒
+                        </Text>
+                      )}
+                      {project.inProgress && (
+                        <Text fontSize="10px" color="#b7791f">
+                          IN PROG
+                        </Text>
+                      )}
+                    </>
+                  }
+                />
+              );
+            })}
+            {filteredProjects.length === 0 && (
+              <Box py={4} px={3}>
+                <Text textStyle="listMeta">
+                  No {categoryLabel} case studies at {companyName} yet.{" "}
+                  <Box
+                    as="button"
+                    type="button"
+                    onClick={() => setCompany("")}
+                    textDecoration="underline"
+                    textUnderlineOffset="3px"
+                    _hover={{ color: "brand.text" }}
+                  >
+                    Clear the company filter
+                  </Box>
+                </Text>
+              </Box>
+            )}
           </Flex>
         </RetroCard>
       </Flex>

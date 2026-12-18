@@ -3,6 +3,7 @@ import Script from "next/script";
 import { ColorModeScript } from "@chakra-ui/react";
 import { Providers } from "./providers";
 import { SkipToContent } from "@/components/SkipToContent";
+import { PreventArtworkDrag } from "@/components/PreventArtworkDrag";
 import {
   PUBLIC_PROFILE_URLS,
   SITE_DESCRIPTION,
@@ -116,6 +117,7 @@ export default function RootLayout({
         </Script>
         <Providers>
           <SkipToContent />
+          <PreventArtworkDrag />
           {children}
         </Providers>
       </body>

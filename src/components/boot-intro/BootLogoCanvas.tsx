@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { Box } from "@chakra-ui/react";
 import { Renderer, Program, Mesh, Texture, Geometry, Transform } from "ogl";
 import { pixelFont } from "./pixelFont";
+import { EUSEBIO_COLORS as EUSEBIO_HEX } from "@/lib/eusebioColors";
 
 const VERTEX = /* glsl */ `
   attribute vec2 position;
@@ -113,15 +114,7 @@ function hexToRgb(color: string): [number, number, number] {
   ];
 }
 
-const EUSEBIO_COLORS = [
-  "#D50A9C",
-  "#711CF9",
-  "#ABCD37",
-  "#FCD737",
-  "#0590B5",
-  "#E10438",
-  "#EE8102",
-].map(hexToRgb);
+const EUSEBIO_COLORS = EUSEBIO_HEX.map(hexToRgb);
 
 // Letters rocket in dramatically oversized, flash their own color, then
 // bounce/settle down to resting scale — evoking the GBA boot wordmark. The

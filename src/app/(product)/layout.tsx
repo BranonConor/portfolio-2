@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { REVERSE_BOOT_STORAGE_KEY, PIXEL_CURSOR, PAPER_BG_SX } from "@/lib/consoleTheme";
 import { CARTRIDGES } from "@/lib/cartridges";
 import { CartridgeNav } from "@/components/CartridgeNav";
-import { GameBoyPowerControl } from "@/components/GameBoyPowerControl";
+import { ShellPowerButton } from "@/components/ShellPowerButton";
 import { ShellSoundButton } from "@/components/ShellSoundButton";
 import { ThemeModeButton } from "@/components/ThemeModeButton";
 import { ThemeLogo } from "@/components/ThemeLogo";
@@ -71,7 +71,9 @@ export default function ProductLayout({ children }: { children: React.ReactNode 
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") powerOff();
+      // A menu or dialog that already used this Escape (e.g. to close itself)
+      // marks it as handled, so it shouldn't also shut the console down.
+      if (event.key === "Escape" && !event.defaultPrevented) powerOff();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -151,16 +153,22 @@ export default function ProductLayout({ children }: { children: React.ReactNode 
         <PixelTrailFooter />
       </Box>
 
+      {/* Mirrors the right-hand cluster's offsets and control size, so the
+          two ends of the top bar line up. Each key's face sits inset inside
+          its box, so this gap plus that inset (6px, or 4px on small phones)
+          makes the space after the power key match the space between the
+          right-hand keys (12px, or 8px). */}
       <Flex
         position="fixed"
-        top="max(8px, env(safe-area-inset-top))"
-        left="max(8px, env(safe-area-inset-left))"
+        top="max(12px, env(safe-area-inset-top))"
+        left="max(12px, env(safe-area-inset-left))"
         zIndex={101}
         alignItems="center"
-        gap={[1, 2]}
-        height="44px"
+        gap="6px"
+        height="40px"
+        sx={{ "@media (max-width: 420px)": { height: "34px", gap: "4px" } }}
       >
-        <GameBoyPowerControl
+        <ShellPowerButton
           accentColor={accentColor}
           isActivating={poweringOff}
           onActivate={powerOff}

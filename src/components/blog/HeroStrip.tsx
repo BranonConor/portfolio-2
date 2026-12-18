@@ -7,7 +7,8 @@ interface HeroStripProps {
   title: string;
   subtitle?: string;
   date: string;
-  category: string;
+  // One chip per category when it's a list.
+  category: string | string[];
   image?: string; // kept for backwards compat, no longer rendered
 }
 

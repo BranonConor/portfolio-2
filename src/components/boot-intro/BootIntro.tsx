@@ -14,10 +14,16 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Box, Flex, Text, useColorModeValue } from "@chakra-ui/react";
 import { BootLogoCanvas } from "./BootLogoCanvas";
 import { PowerOnScene, type PowerOnSceneHandle } from "./PowerOnScene";
+import { CartridgeReel, type CartridgeReelHandle } from "./CartridgeReel";
+import {
+  CAROUSEL_QUERY,
+  TILT_PERSPECTIVE_PX,
+  fitConsoleAboveReel,
+  type Tilt,
+} from "./reelMath";
 import { CursorSparkles, type CursorSparklesHandle } from "./CursorSparkles";
-import { useBootChime } from "./useBootChime";
+import { REEL_TICK_PEAK, useBootChime } from "./useBootChime";
 import { pixelFont } from "./pixelFont";
-import { proseFont } from "../proseFont";
 import { ShellSoundButton } from "../ShellSoundButton";
 import { ThemeModeButton } from "../ThemeModeButton";
 import { ThemeLogo } from "../ThemeLogo";
@@ -27,10 +33,6 @@ import { SITE_NAME } from "@/lib/siteIdentity";
 
 const NAME = "BRANON EUSEBIO";
 const BASE_ROLE = "DESIGN ENGINEER";
-const DESKTOP_LIST_FALLBACK_LEFT =
-  "calc(34vw + min(21.65vh, 189.35px) + 48px)";
-const COMPACT_DESKTOP_LIST_FALLBACK_LEFT =
-  "calc(34vw + min(21.65vh, 189.35px) + 48px - 120px)";
 
 // SCREEN_BG (imported above) is the console screen's own background color
 // (sampled from console-shell.svg) — used once the boot logo takes over so
@@ -145,13 +147,16 @@ export function BootIntro() {
   const powerOnRef = useRef<PowerOnSceneHandle>(null);
   const cursorSparklesRef = useRef<CursorSparklesHandle>(null);
   const subtitleRef = useRef<HTMLParagraphElement>(null);
-  const bootInkColor = useColorModeValue("#332C1C", "#E8EDF2");
-  const peekRef = useRef<HTMLImageElement>(null);
+  const bootInkColor = useColorModeValue("#332C1C", "#E8E8E8");
+  const reelRef = useRef<CartridgeReelHandle>(null);
   const [flightStart, setFlightStart] = useState<{
     left: number;
     top: number;
     width: number;
     height: number;
+    // How the cartridge was leaning when picked, so the flight starts from
+    // that pose and straightens as it goes instead of snapping upright.
+    tilt: Tilt;
   } | null>(null);
   const [consoleAnchor, setConsoleAnchor] = useState<{
     x: number;
@@ -238,84 +243,66 @@ export function BootIntro() {
     };
   }, []);
 
-  // The cartridge list is positioned a fixed 32px to the right of the
-  // console's rendered right edge, rather than a percentage-based gap, so
-  // the pair reads as a tight, deliberate group at any viewport size. The
+  // On wide screens the cartridge picker sits a fixed 48px to the right of the
+  // console's rendered right edge, rather than a percentage-based gap, so the
+  // pair reads as a tight, deliberate group at any viewport size. The
   // console's on-screen box is derived analytically (its aspect ratio +
-  // height budget + the -11% translateX applied to its full-bleed layer)
+  // height budget + the -16% translateX applied to its full-bleed layer)
   // rather than measured via ref, since the shell tilts/bobs continuously
-  // and measuring its live rect would make the list jitter every frame.
+  // and measuring its live rect would make the picker jitter every frame.
   const [listLeftPx, setListLeftPx] = useState<number | null>(null);
-  // Below ~1170px there isn't quite enough room for the console + list pair
-  // to breathe at the wide-desktop offsets, so the whole group shifts
-  // further left and the cartridge peek switches from the right edge to
-  // the top-center of the card (swinging down into view instead of out
-  // sideways) to avoid crowding the picker's edge.
+  // Below ~1170px there isn't quite enough room for the console + picker pair
+  // to breathe at the wide-desktop offsets, so the whole group shifts further
+  // left.
   const [isCompactDesktop, setIsCompactDesktop] = useState(false);
-  // Below the `md` breakpoint (768px) the picker becomes a right-anchored
-  // drawer — fixed to the bottom-right corner, auto height, non-rounded
-  // right-side corners so it reads as flush against the viewport edge —
-  // instead of the centered bottom sheet used previously. The console
-  // nudges left a touch here too, mirroring the "console left / menu right"
-  // framing used at wider breakpoints.
-  const [isMobileDrawer, setIsMobileDrawer] = useState(false);
-  // Below 550px there's no room for a side drawer at all — the picker goes
-  // full-width and docks flush to the bottom edge instead, trims itself down
-  // to a compact 2-column grid (no subtext, no hover-only affordances), and
-  // the console re-centers but scoots up so the two don't overlap.
-  const [isFullWidthMobile, setIsFullWidthMobile] = useState(false);
-  // Below 350px even the 2-column grid is too tight — nav items go back to a
-  // single full-width column, and the console shrinks and rides higher so it
-  // doesn't get crowded out by the taller (single-column) picker beneath it.
-  const [isTinyMobile, setIsTinyMobile] = useState(false);
+  // On phones and tablets (1024px and narrower) the picker is a horizontal
+  // row along the bottom of the screen. The console shrinks a tad and moves
+  // up so it sits clear above it: this is how far, and by how much.
+  const [carouselConsole, setCarouselConsole] = useState<{
+    scale: number;
+    y: number;
+  } | null>(null);
 
   // Runs as a layout effect (before paint) rather than a regular effect —
-  // otherwise the console/list render once with their un-measured
+  // otherwise the console/picker render once with their un-measured
   // defaults (`listLeftPx: null`, etc.) and then visibly "scoot" into their
   // real positions a frame later once this recomputes on mount.
   useLayoutEffect(() => {
-    const DESKTOP_MQL = "(min-width: 48em)"; // matches the `md` breakpoint used by the [base, sm, md] responsive arrays below
-    const COMPACT_DESKTOP_MQL = "(min-width: 48em) and (max-width: 1170px)";
-    const MOBILE_DRAWER_MQL = "(max-width: 47.99em)"; // below `md` (768px)
-    const FULL_WIDTH_MOBILE_MQL = "(max-width: 549px)";
-    const TINY_MOBILE_MQL = "(max-width: 350px)";
+    const COMPACT_DESKTOP_MQL = "(max-width: 1170px)";
     const CONSOLE_ASPECT = 959 / 1418; // console-shell.svg intrinsic ratio
     const CONSOLE_TRANSLATE_FRACTION = 0.16; // matches translateX(-16%) below
     const COMPACT_EXTRA_SHIFT_PX = 120; // additional leftward shift under 1170px
     const CONSOLE_NUDGE_FRACTION = 0.02; // matches the -2% nudge applied while zooming/plugging in
     const LIST_GAP_PX = 48;
 
-    const mql = window.matchMedia(DESKTOP_MQL);
+    const carouselMql = window.matchMedia(CAROUSEL_QUERY);
     const compactMql = window.matchMedia(COMPACT_DESKTOP_MQL);
-    const mobileDrawerMql = window.matchMedia(MOBILE_DRAWER_MQL);
-    const fullWidthMobileMql = window.matchMedia(FULL_WIDTH_MOBILE_MQL);
-    const tinyMobileMql = window.matchMedia(TINY_MOBILE_MQL);
 
     const recompute = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const consoleHeight = Math.min(vh * 0.64, 560);
-      const compact = compactMql.matches;
+      const desktop = !carouselMql.matches;
+      const compact = desktop && compactMql.matches;
       setIsCompactDesktop(compact);
-      setIsMobileDrawer(mobileDrawerMql.matches);
-      setIsFullWidthMobile(fullWidthMobileMql.matches);
-      setIsTinyMobile(tinyMobileMql.matches);
 
       // The "plug it into the top of the console" flight target — anchored
       // near the top edge of the shell silhouette, at whatever horizontal
       // position the console will have settled into once the nudge (that
       // kicks in alongside the plug-in/zoom) finishes.
-      const desktopExtraShift = mql.matches && compact ? COMPACT_EXTRA_SHIFT_PX : 0;
-      const anchorX = mql.matches
+      const desktopExtraShift = compact ? COMPACT_EXTRA_SHIFT_PX : 0;
+      const anchorX = desktop
         ? vw * 0.5 - vw * CONSOLE_NUDGE_FRACTION - desktopExtraShift
         : vw * 0.5;
       const anchorY = vh * 0.5 - consoleHeight * 0.5 + 26;
       setConsoleAnchor({ x: anchorX, y: anchorY });
 
-      if (!mql.matches) {
+      if (!desktop) {
         setListLeftPx(null);
+        setCarouselConsole(fitConsoleAboveReel(vh, consoleHeight));
         return;
       }
+      setCarouselConsole(null);
       const consoleWidth = consoleHeight * CONSOLE_ASPECT;
       const consoleCenterX = vw * 0.5 - vw * CONSOLE_TRANSLATE_FRACTION - desktopExtraShift;
       const consoleRight = consoleCenterX + consoleWidth / 2;
@@ -324,18 +311,12 @@ export function BootIntro() {
 
     recompute();
     window.addEventListener("resize", recompute);
-    mql.addEventListener("change", recompute);
+    carouselMql.addEventListener("change", recompute);
     compactMql.addEventListener("change", recompute);
-    mobileDrawerMql.addEventListener("change", recompute);
-    fullWidthMobileMql.addEventListener("change", recompute);
-    tinyMobileMql.addEventListener("change", recompute);
     return () => {
       window.removeEventListener("resize", recompute);
-      mql.removeEventListener("change", recompute);
+      carouselMql.removeEventListener("change", recompute);
       compactMql.removeEventListener("change", recompute);
-      mobileDrawerMql.removeEventListener("change", recompute);
-      fullWidthMobileMql.removeEventListener("change", recompute);
-      tinyMobileMql.removeEventListener("change", recompute);
     };
   }, []);
 
@@ -361,24 +342,45 @@ export function BootIntro() {
     [reducedMotion],
   );
 
-  // Any real change of the highlighted cartridge (hover, focus, or arrow-key
-  // nav) unlocks audio (harmless if already unlocked/still locked) and plays
-  // a short navigation blip — but only when the index actually changes, so
-  // re-hovering the same already-selected item doesn't retrigger the sound.
-  // Resume the context first, then play. `AudioContext.resume()` resolves
-  // asynchronously, so firing the blip immediately after it drops the first
-  // hover sound while the context is still suspended.
+  // Each time a different cartridge settles in the middle of the reel (scroll,
+  // swipe, arrow keys or tabbing, either way round, including the wrap) it
+  // gets one short navigation tick, a touch louder than the same blip used
+  // elsewhere on the site. The reel reports a change once, never per input
+  // event or frame, and never on arrival or on launch. If audio isn't
+  // unlocked yet the tick is simply skipped (see `playMoveBlip`) rather than
+  // saved up to fire all at once.
   const selectCartridge = useCallback(
     (index: number) => {
-      if (selected !== index) {
-        void unlock().then((running) => {
-          if (running) void playMoveBlip();
-        });
-      }
+      if (selected !== index) void playMoveBlip(REEL_TICK_PEAK);
       setSelected(index);
     },
-    [selected, unlock, playMoveBlip]
+    [selected, playMoveBlip]
   );
+
+  // Scrolling or swiping can't unlock audio (browsers only count a click, a
+  // tap or a key press), so the first of those, anywhere on the home screen,
+  // does it quietly in the background, and the ticks work from then on.
+  useEffect(() => {
+    const events = ["pointerdown", "keydown", "touchend"] as const;
+    let done = false;
+    const detach = () => {
+      events.forEach((name) => window.removeEventListener(name, prime, true));
+    };
+    function prime() {
+      if (done) return;
+      void unlock().then((running) => {
+        if (running && !done) {
+          done = true;
+          detach();
+        }
+      });
+    }
+    events.forEach((name) => window.addEventListener(name, prime, true));
+    return () => {
+      done = true;
+      detach();
+    };
+  }, [unlock]);
 
   const loadCartridge = useCallback(
     (index: number) => {
@@ -389,17 +391,18 @@ export function BootIntro() {
         return;
       }
 
-      // Snapshot where the peeking cartridge currently sits on screen so
-      // the "plug it into the console" flight can animate from its real
-      // position instead of a hardcoded one.
-      const rect = peekRef.current?.getBoundingClientRect();
+      // Snapshot where the chosen cartridge sits on screen right now, so the
+      // "plug it into the console" flight starts from that very cartridge,
+      // wherever the reel has put it.
+      const pose = reelRef.current?.getArtPose(index);
       setFlightStart(
-        rect
+        pose
           ? {
-              left: rect.left,
-              top: rect.top,
-              width: rect.width,
-              height: rect.height,
+              left: pose.rect.left,
+              top: pose.rect.top,
+              width: pose.rect.width,
+              height: pose.rect.height,
+              tilt: pose.tilt,
             }
           : null
       );
@@ -415,7 +418,7 @@ export function BootIntro() {
         () => {
           powerOnRef.current?.powerOn();
         },
-        rect ? PLUG_IN_MS : 0
+        pose ? PLUG_IN_MS : 0
       );
     },
     [activating, reducedMotion, router, unlock]
@@ -426,16 +429,22 @@ export function BootIntro() {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (activating !== null) return;
-      if (event.key === "ArrowDown" || event.key === "s" || event.key === "S") {
+      if (
+        event.key === "ArrowDown" ||
+        event.key === "ArrowRight" ||
+        event.key === "s" ||
+        event.key === "S"
+      ) {
         event.preventDefault();
-        selectCartridge((selected + 1) % CARTRIDGES.length);
+        reelRef.current?.step(1);
       } else if (
         event.key === "ArrowUp" ||
+        event.key === "ArrowLeft" ||
         event.key === "w" ||
         event.key === "W"
       ) {
         event.preventDefault();
-        selectCartridge((selected - 1 + CARTRIDGES.length) % CARTRIDGES.length);
+        reelRef.current?.step(-1);
       } else if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         loadCartridge(selected);
@@ -443,7 +452,7 @@ export function BootIntro() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [phase, reducedMotion, reverseBoot, selected, activating, loadCartridge, selectCartridge]);
+  }, [phase, reducedMotion, reverseBoot, selected, activating, loadCartridge]);
 
   // The zoom-into-screen transition (from PowerOnScene) finishing is what
   // hands off to the boot logo sequence. Rather than an instant color cut,
@@ -500,20 +509,6 @@ export function BootIntro() {
     if (!cartridge) return;
     window.setTimeout(() => router.push(cartridge.href), POST_SWEEP_HOLD_MS);
   }, [cartridge, router]);
-
-  // Sizing/positioning for the fanned row of cartridges shown at the top of
-  // the picker below 550px. Below 350px they're a touch smaller, but both
-  // tiers are sized much larger than the picker card itself so they read as
-  // a real handful of cartridges rather than icons — tucked slightly beneath
-  // the card's top edge, with a per-item tilt so they read as tossed
-  // together rather than a uniform row.
-  const mobileCartWidth = isTinyMobile ? 101 : 140;
-  const mobileCartHeight = isTinyMobile ? 114 : 157;
-  const mobileCartTop = isTinyMobile ? "-72px" : "-90px";
-  const mobileCartSelectedY = isTinyMobile ? -2 : -12;
-  const mobileCartRestY = isTinyMobile ? 6 : 8;
-  const mobileCartOverlapPx = isTinyMobile ? -27 : -58;
-  const MOBILE_CART_BASE_TILTS = [-8, 5, -4, 7, -6];
 
   // Paper shows for the idle main menu, and again once the boot logo's
   // screen has "flicked on" (bootFlickLit) — except during the reverse
@@ -572,6 +567,8 @@ export function BootIntro() {
         opacity={showHomeChrome ? 0.9 : 0}
         pointerEvents={showHomeChrome ? "auto" : "none"}
         transition="opacity 0.15s ease"
+        // Phones and tablets keep the screen for the console and the reel.
+        sx={{ "@media (max-width: 1024px)": { display: "none" } }}
         _hover={{ opacity: 1 }}
         _focusVisible={{
           outline: "2px solid",
@@ -697,19 +694,31 @@ export function BootIntro() {
               position="absolute"
               inset={0}
               pointerEvents={activating !== null ? "none" : "auto"}
+              // Before the layout effect has measured anything (server render,
+              // first paint) the stylesheet puts the console where it will
+              // settle, so nothing scoots into place afterwards.
+              sx={{
+                "@media not all and (max-width: 1024px)": {
+                  transform: "translateX(-16%)",
+                },
+                "@media (min-width: 1025px) and (max-width: 1170px)": {
+                  transform: "translateX(calc(-16% - 120px))",
+                },
+                "@media (max-width: 1024px)": {
+                  transform: "translateY(-9%) scale(0.9)",
+                },
+              }}
               style={{
                 transform:
                   listLeftPx !== null
                     ? `translateX(calc(${activating !== null ? "-2%" : "-16%"} - ${
                         isCompactDesktop ? 120 : 0
                       }px))`
-                    : isTinyMobile && activating === null
-                      ? "scale(0.82) translateY(-20%)"
-                      : isFullWidthMobile && activating === null
-                        ? "translateY(-9%)"
-                        : isMobileDrawer && activating === null
-                          ? "translateX(-18%)"
-                          : "none",
+                    : activating !== null
+                      ? "none"
+                      : carouselConsole
+                        ? `translateY(${carouselConsole.y}px) scale(${carouselConsole.scale})`
+                        : undefined,
                 transition: activating !== null ? "transform 580ms ease-in" : undefined,
               }}
             >
@@ -721,383 +730,34 @@ export function BootIntro() {
               />
             </Box>
 
-            {/* The cartridge list floats on top of the console as a card,
-                so it never has to compete with the shell for screen space.
-                On desktop it's pinned a fixed 32px to the right of the
-                console's rendered edge (via `listLeftPx`, computed above)
-                so the pair reads as one tight, centered group regardless of
-                viewport width. Below `md` it becomes a right-anchored
-                drawer — fixed to the bottom-right corner, auto height, its
-                right-side corners squared off so it reads as flush against
-                the viewport edge, like a menu docked beside the console. */}
-            <Box
-              position="absolute"
-              inset={0}
-              display="flex"
-              alignItems={["flex-end", "flex-end", "center"]}
-              justifyContent={["center", "center", "flex-start"]}
-              paddingX={[4, 6, 0]}
-              paddingBottom={[6, 8, 0]}
-              pointerEvents="none"
-            >
-              <Box
-                flex="0 0 auto"
-                width={
-                  isFullWidthMobile
-                    ? "100%"
-                    : isMobileDrawer
-                      ? "clamp(200px, 56vw, 300px)"
-                      : ["100%", "420px", "380px"]
-                }
-                maxWidth={isFullWidthMobile ? "100%" : "420px"}
-                sx={{
-                  position: "relative",
-                  "@media screen and (min-width: 48em)": {
-                    position: "absolute",
-                    left: DESKTOP_LIST_FALLBACK_LEFT,
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                  },
-                  "@media screen and (min-width: 48em) and (max-width: 1170px)": {
-                    left: COMPACT_DESKTOP_LIST_FALLBACK_LEFT,
-                    top: "calc(50% + 60px)",
-                  },
-                }}
-                style={
-                  isFullWidthMobile
-                    ? {
-                        position: "fixed",
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        top: "auto",
-                      }
-                    : isMobileDrawer
-                      ? {
-                          position: "fixed",
-                          right: 0,
-                          bottom: 0,
-                          top: "auto",
-                          left: "auto",
-                        }
-                      : listLeftPx !== null
-                        ? {
-                            position: "absolute",
-                            left: listLeftPx,
-                            top: isCompactDesktop ? "calc(50% + 60px)" : "50%",
-                            transform: "translateY(-50%)",
-                          }
-                        : undefined
-                }
-                opacity={showCartridgeSelector ? 1 : 0}
-                transition="opacity 0.35s ease-out"
-                pointerEvents={showCartridgeSelector ? "auto" : "none"}
-              >
-                {/* The highlighted cartridge peeks out from behind/underneath
-                    the picker card — tucking away and the next one untucking
-                    as the selection changes (hover, focus, or arrow keys).
-                    On wide desktop it peeks from the right edge, hinging at
-                    its bottom-left corner (swings out and up). Below 1170px
-                    there isn't room for that on the right, so it instead
-                    peeks from the top-center of the card, hinging at its
-                    bottom-center (swings down and out). Below 550px all the
-                    cartridges are strewn out together in a row at the top of
-                    the picker — the selected one peeks out bigger/higher,
-                    the rest stay tucked in smaller/lower — so picking a new
-                    one visibly peeks it out and tucks the others away before
-                    the zoom-in kicks off. */}
-                {isFullWidthMobile ? (
-                  <Box
-                    position="absolute"
-                    left="50%"
-                    top={mobileCartTop}
-                    width="max-content"
-                    display="flex"
-                    alignItems="flex-end"
-                    zIndex={0}
-                    style={{ transform: "translateX(-50%)" }}
-                  >
-                    {CARTRIDGES.map((item, index) => {
-                      const isSelected = index === selected;
-                      const baseTilt = MOBILE_CART_BASE_TILTS[index % MOBILE_CART_BASE_TILTS.length];
-                      return (
-                        <Box
-                          key={item.href}
-                          as={motion.button}
-                          type="button"
-                          aria-label={`Preview ${item.label}`}
-                          onClick={() => selectCartridge(index)}
-                          zIndex={index}
-                          flexShrink={0}
-                          cursor="pointer"
-                          style={{
-                            marginLeft: index === 0 ? 0 : `${mobileCartOverlapPx}px`,
-                            transformOrigin: "bottom center",
-                            background: "none",
-                            border: "none",
-                            padding: 0,
-                          }}
-                          animate={{
-                            y: isSelected ? mobileCartSelectedY : mobileCartRestY,
-                            scale: isSelected ? 1.08 : 0.85,
-                            rotate: isSelected ? baseTilt - 4 : baseTilt,
-                            transition: { duration: 0.25, ease: "easeOut" },
-                          }}
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element -- small static SVG, no optimization needed */}
-                          <img
-                            ref={isSelected ? peekRef : undefined}
-                            src={`/boot-intro/cartridges/${item.art}`}
-                            alt=""
-                            width={mobileCartWidth}
-                            height={mobileCartHeight}
-                            style={{
-                              display: "block",
-                              width: `${mobileCartWidth}px`,
-                              height: `${mobileCartHeight}px`,
-                              maxWidth: "none",
-                              pointerEvents: "none",
-                            }}
-                          />
-                        </Box>
-                      );
-                    })}
-                  </Box>
-                ) : (
-                  <AnimatePresence initial={false}>
-                    {isCompactDesktop || isMobileDrawer ? (
-                      <Box
-                        key={CARTRIDGES[selected].href}
-                        as={motion.div}
-                        position="absolute"
-                        left="50%"
-                        top="-136px"
-                        zIndex={0}
-                        pointerEvents="none"
-                        style={{ x: "-50%", transformOrigin: "bottom center" }}
-                        initial={{ y: -36, opacity: 0, rotate: -6 }}
-                        animate={{
-                          y: 0,
-                          opacity: 1,
-                          rotate: -4,
-                          transition: { duration: 0.3, ease: "easeOut" },
-                        }}
-                        exit={{
-                          y: -36,
-                          opacity: 0,
-                          rotate: -6,
-                          transition: { duration: 0.22, ease: "easeIn" },
-                        }}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element -- small static SVG, no optimization needed */}
-                        <img
-                          ref={peekRef}
-                          src={`/boot-intro/cartridges/${CARTRIDGES[selected].art}`}
-                          alt=""
-                          width={168}
-                          height={189}
-                          style={{ display: "block" }}
-                        />
-                      </Box>
-                    ) : (
-                      <Box
-                        key={CARTRIDGES[selected].href}
-                        as={motion.div}
-                        position="absolute"
-                        right="-130px"
-                        top="-24px"
-                        zIndex={0}
-                        pointerEvents="none"
-                        style={{ transformOrigin: "bottom left" }}
-                        initial={{ x: -36, y: 0, opacity: 0, rotate: 12 }}
-                        animate={{
-                          x: 0,
-                          y: 0,
-                          opacity: 1,
-                          rotate: 6,
-                          transition: { duration: 0.3, ease: "easeOut" },
-                        }}
-                        exit={{
-                          x: -36,
-                          y: 0,
-                          opacity: 0,
-                          rotate: 12,
-                          transition: { duration: 0.22, ease: "easeIn" },
-                        }}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element -- small static SVG, no optimization needed */}
-                        <img
-                          ref={peekRef}
-                          src={`/boot-intro/cartridges/${CARTRIDGES[selected].art}`}
-                          alt=""
-                          width={168}
-                          height={189}
-                          style={{ display: "block" }}
-                        />
-                      </Box>
-                    )}
-                  </AnimatePresence>
-                )}
+            {/* The cartridge picker: a looping reel of cartridges that float by
+                and grow as they reach the middle, with their labels beside
+                (wide screens, a column to the right of the console) or
+                beneath (phones and tablets, a row along the bottom). See
+                CartridgeReel. */}
+            <CartridgeReel
+              ref={reelRef}
+              items={CARTRIDGES}
+              selected={selected}
+              onSelect={selectCartridge}
+              onLoad={loadCartridge}
+              visible={showCartridgeSelector}
+              launching={activating}
+              reducedMotion={reducedMotion}
+              placement={
+                listLeftPx !== null
+                  ? {
+                      left: listLeftPx,
+                      top: isCompactDesktop ? "calc(50% + 60px)" : "50%",
+                    }
+                  : undefined
+              }
+            />
 
-                <Box
-                  position="relative"
-                  zIndex={1}
-                  // Flat, chunky-bordered card — matches RetroCard, the
-                  // container style every in-product list/post page uses —
-                  // instead of the old blurred-glass treatment, so the
-                  // picker reads as the same "container" the rest of the
-                  // site uses rather than a one-off boot-screen widget.
-                  bg="brand.surface"
-                  border="2px solid"
-                  borderColor="brand.border"
-                  borderRadius={
-                    isFullWidthMobile ? "10px 10px 0 0" : isMobileDrawer ? "10px 0 0 10px" : "10px"
-                  }
-                  paddingX={[4, 5]}
-                  paddingY={[4, 5]}
-                  maxHeight={isMobileDrawer ? "82vh" : undefined}
-                  overflowY={isMobileDrawer ? "auto" : undefined}
-                  pointerEvents={activating !== null ? "none" : "auto"}
-                >
-                {isFullWidthMobile ? (
-                  <Box display="flex" alignItems="center" mb={3}>
-                    <Text
-                      className={pixelFont.className}
-                      fontSize="10px"
-                      letterSpacing="0.18em"
-                      color="brand.text"
-                    >
-                      INSERT CARTRIDGE
-                    </Text>
-                  </Box>
-                ) : (
-                  <Text
-                    className={pixelFont.className}
-                    fontSize={["10px", "11px"]}
-                    letterSpacing="0.18em"
-                    color="brand.text"
-                    mb={3}
-                  >
-                    INSERT CARTRIDGE
-                  </Text>
-                )}
-                <Box
-                  as="ul"
-                  listStyleType="none"
-                  display={isFullWidthMobile && !isTinyMobile ? "grid" : "flex"}
-                  gridTemplateColumns={isFullWidthMobile && !isTinyMobile ? "1fr 1fr" : undefined}
-                  flexDirection={isFullWidthMobile && !isTinyMobile ? undefined : "column"}
-                  gap={2}
-                  role="listbox"
-                  aria-label="Site sections"
-                >
-                  {CARTRIDGES.map((item, index) => {
-                    const isSelected = index === selected;
-                    return (
-                      <Box as="li" key={item.href} listStyleType="none">
-                        <Box
-                          as={motion.button}
-                          type="button"
-                          role="option"
-                          aria-selected={isSelected}
-                          onMouseEnter={() => selectCartridge(index)}
-                          onFocus={() => selectCartridge(index)}
-                          onClick={() => loadCartridge(index)}
-                          width="100%"
-                          display="flex"
-                          alignItems="center"
-                          gap={isFullWidthMobile ? 0 : 3}
-                          paddingX={4}
-                          paddingY={2.5}
-                          borderRadius="10px"
-                          border="2px solid"
-                          borderColor={isSelected ? item.color : "brand.border"}
-                          bg={isSelected ? `${item.color}22` : "brand.controlBg"}
-                          cursor="pointer"
-                          textAlign="left"
-                          animate={
-                            !reducedMotion && !isFullWidthMobile && isSelected
-                              ? {
-                                  x: [0, 4, 0],
-                                  transition: { duration: 0.5, repeat: Infinity },
-                                }
-                              : { x: 0 }
-                          }
-                          transition="border-color 0.15s ease, background-color 0.15s ease"
-                          sx={{
-                            "&:focus-visible": {
-                              outline: `2px solid ${item.color}`,
-                              outlineOffset: "2px",
-                            },
-                          }}
-                        >
-                          {!isFullWidthMobile && (
-                            <Text
-                              as="span"
-                              className={pixelFont.className}
-                              fontSize="11px"
-                              color={isSelected ? item.color : "transparent"}
-                              aria-hidden="true"
-                            >
-                              {"\u25B6"}
-                            </Text>
-                          )}
-                          <Box>
-                            <Text
-                              className={pixelFont.className}
-                              fontSize={["10px", "11px"]}
-                              letterSpacing="0.06em"
-                              color="brand.text"
-                            >
-                              {item.label}
-                            </Text>
-                            {!isFullWidthMobile && (
-                              <Text
-                                className={proseFont.className}
-                                fontSize="12px"
-                                lineHeight="1.35"
-                                color="brand.textMuted"
-                                mt={0.5}
-                              >
-                                {item.blurb}
-                              </Text>
-                            )}
-                          </Box>
-                        </Box>
-                      </Box>
-                    );
-                  })}
-                </Box>
-                {!isFullWidthMobile && (
-                  <Flex
-                    mt={4}
-                    alignItems="center"
-                    justifyContent="flex-start"
-                    minHeight="28px"
-                  >
-                    {!reducedMotion ? (
-                      <Text
-                        className={pixelFont.className}
-                        fontSize="9px"
-                        letterSpacing="0.08em"
-                        color="brand.textMuted"
-                      >
-                        ↑↓ SELECT · ENTER TO LOAD
-                      </Text>
-                    ) : (
-                      <Box />
-                    )}
-                  </Flex>
-                )}
-                </Box>
-              </Box>
-
-            </Box>
-
-            {/* The "plug it into the console" flight — a clone of the
-                peeking cartridge that detaches and flies from wherever it
-                was peeking to the top of the console shell, shrinking as
-                it "plugs in", right before the zoom-into-screen takes over. */}
+            {/* The "plug it into the console" flight — a clone of the chosen
+                cartridge that detaches and flies from wherever it was in the
+                reel to the top of the console shell, shrinking as it "plugs
+                in", right before the zoom-into-screen takes over. */}
             {activating !== null && flightStart && consoleAnchor && (
               <Box
                 as={motion.img}
@@ -1112,7 +772,16 @@ export function BootIntro() {
                   zIndex: 20,
                   pointerEvents: "none",
                 }}
-                initial={{ x: 0, y: 0, scale: 1, rotate: 6, opacity: 1 }}
+                initial={{
+                  x: 0,
+                  y: 0,
+                  scale: 1,
+                  rotate: flightStart.tilt.z,
+                  rotateX: flightStart.tilt.x,
+                  rotateY: flightStart.tilt.y,
+                  transformPerspective: TILT_PERSPECTIVE_PX,
+                  opacity: 1,
+                }}
                 animate={{
                   x:
                     consoleAnchor.x -
@@ -1122,6 +791,8 @@ export function BootIntro() {
                     (flightStart.top + flightStart.height / 2),
                   scale: 0.32,
                   rotate: 0,
+                  rotateX: 0,
+                  rotateY: 0,
                   opacity: [1, 1, 0],
                   transition: {
                     duration: PLUG_IN_MS / 1000,

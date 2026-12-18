@@ -6,12 +6,16 @@ import Link from "next/link";
 import { HoverArrow, HOVER_ARROW_SHIFT } from "@/components/HoverArrow";
 
 interface TopLevelListItemProps {
-  title: string;
+  // Can carry visually hidden text, e.g. a company the avatar stands for.
+  title: React.ReactNode;
   href: string;
   accent: string;
   meta?: string;
   description?: string;
   leading?: React.ReactNode;
+  // Square size in px for the leading slot. Set it for avatar-sized leading
+  // content: the slot shrinks to fit and the text centers against it.
+  leadingSize?: number;
   external?: boolean;
   reserveExternalIconSpace?: boolean;
   badges?: React.ReactNode;
@@ -24,6 +28,7 @@ export const TopLevelListItem = ({
   meta,
   description,
   leading,
+  leadingSize,
   external = false,
   reserveExternalIconSpace = false,
   badges,
@@ -69,11 +74,18 @@ export const TopLevelListItem = ({
     }}
     transition="0.14s ease all"
   >
-    <Flex flex={1} minWidth={0} pr={4} gap={2} position="relative">
+    <Flex
+      flex={1}
+      minWidth={0}
+      pr={4}
+      gap={2}
+      position="relative"
+      alignItems={leading && leadingSize ? "center" : undefined}
+    >
       {leading ? (
         <Flex
-          width="44px"
-          height="44px"
+          width={`${leadingSize ?? 44}px`}
+          height={`${leadingSize ?? 44}px`}
           flexShrink={0}
           alignItems="center"
           justifyContent="center"

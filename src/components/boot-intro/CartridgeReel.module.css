@@ -1,0 +1,329 @@
+/* The cartridge picker is a looping reel. Script only sets two numbers on each
+   cartridge: --d, its signed distance from the middle in items, and --a, the
+   same without the sign. How big, how faint and how far along the track a
+   cartridge sits is all worked out here from those two, so the very first
+   paint is right before any script has run.
+
+   Wide screens get a vertical column with each label to the right. Phones and
+   tablets (1024px and narrower, see CAROUSEL_QUERY in reelMath.ts) get a
+   horizontal row with each label underneath. */
+
+.dock {
+  --dock-left: calc(34vw + min(21.65vh, 189.35px) + 48px);
+  --dock-top: 50%;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  transition: opacity 0.35s ease-out;
+}
+
+/* Until the home screen measures the console, the column sits where the
+   console will be a fixed gap away from. */
+@media (max-width: 1170px) {
+  .dock {
+    --dock-left: calc(34vw + min(21.65vh, 189.35px) + 48px - 120px);
+    --dock-top: calc(50% + 60px);
+  }
+}
+
+@media not all and (max-width: 1024px) {
+  .dock {
+    position: absolute;
+    left: var(--dock-left);
+    right: auto;
+    bottom: auto;
+    top: var(--dock-top);
+    transform: translateY(-50%);
+    padding-bottom: 0;
+  }
+}
+
+.reel {
+  --track-h: min(70vh, 520px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 380px;
+  max-width: 100%;
+}
+
+.track {
+  position: relative;
+  height: var(--track-h);
+  /* The column's cartridges are sized from the gap between them, so
+     neighbors never touch. */
+  --pitch: calc(var(--track-h) / 5);
+  --art-w: min(92px, calc(var(--pitch) * 0.88));
+  touch-action: pan-x pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.list {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  --s: max(0.5, calc(1 - 0.2 * var(--a)));
+  /* On wide screens the artwork also swells a little as it nears the middle:
+     8% more at the very center, easing out to nothing a whole cartridge
+     away, so everything farther out is the size it always was. (Phones and
+     tablets turn it off below.) */
+  --bump: 0.08;
+  --near: max(0, calc(1 - var(--a)));
+  position: absolute;
+  top: 50%;
+  left: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* Fully gone by the time a cartridge reaches the loop's seam (half the
+     cartridges away), where it jumps to the other end unseen. */
+  opacity: max(0, calc(1 - 0.16 * var(--a) * var(--a)));
+  transform-origin: left center;
+  /* The cartridge in the middle also slides out a little from the column. */
+  transform: translate(
+      calc(max(0, 1 - var(--a)) * 18px),
+      calc(-50% + var(--d) * var(--pitch))
+    )
+    scale(var(--s));
+  will-change: transform, opacity;
+}
+
+.cart {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cart:focus-visible {
+  outline: 2px solid var(--chakra-colors-brand-text, currentColor);
+  outline-offset: 6px;
+}
+
+/* The shadow lives on this flat box, not on the tilting art: a filter on a
+   3D-rotated element can render wrongly. The box is also what the launch
+   flight starts from, since its size doesn't change with the tilt. */
+.artBox {
+  display: block;
+  flex: none;
+  width: var(--art-w);
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.22));
+  transition: filter 0.2s ease;
+  transform: scale(
+    calc(1 + var(--bump) * var(--near) * var(--near) * (3 - 2 * var(--near)))
+  );
+}
+
+.cart[aria-selected='true'] .artBox {
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.32));
+}
+
+/* The script writes this element's transform (organic tilt and pointer lean). */
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.text {
+  display: block;
+  white-space: nowrap;
+}
+
+/* The label keeps its size and place in every state: the letters below are
+   the same width whether or not the effect is on, so nothing moves when a
+   cartridge becomes active. */
+.label {
+  position: relative;
+  display: block;
+  width: fit-content;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+}
+
+/* The one copy that assistive tech reads, so the label stays a single intact
+   word. The lettered copy below is for the eyes only. */
+.plain {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.letters {
+  display: block;
+  white-space: nowrap;
+}
+
+.letter {
+  display: inline-block;
+}
+
+.blurb {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+/* The active cartridge: its letters take the EUSEBIO colors in order, and a
+   wave of those colors runs left to right through them while each letter
+   hops a little after the one before it. With motion reduced it's the same
+   colors, standing still. There's no box behind them. Instead each letter
+   has a one-pixel edge in the page's own ink (dark on cream, light on the
+   dark theme), the way arcade text has a drop shadow, so the pale colors
+   (yellow, lime) and the deep ones (purple, red on dark) keep their shape. */
+.cart[aria-selected='true'] .letter {
+  color: var(--c);
+  text-shadow: 1px 1px 0 var(--chakra-colors-brand-text, currentColor);
+  animation:
+    reel-hue 1.4s steps(1, end) infinite,
+    reel-hop 1.4s ease-in-out infinite;
+  animation-delay:
+    calc(var(--j) * -0.2s),
+    calc((var(--i) - var(--n)) * 0.09s);
+}
+
+/* Each step is one color; run in this order they travel to the right. */
+@keyframes reel-hue {
+  0% {
+    color: var(--c0);
+  }
+  14.285% {
+    color: var(--c6);
+  }
+  28.571% {
+    color: var(--c5);
+  }
+  42.857% {
+    color: var(--c4);
+  }
+  57.142% {
+    color: var(--c3);
+  }
+  71.428% {
+    color: var(--c2);
+  }
+  85.714% {
+    color: var(--c1);
+  }
+}
+
+@keyframes reel-hop {
+  0%,
+  34%,
+  100% {
+    transform: translateY(0);
+  }
+  10% {
+    transform: translateY(-3px);
+  }
+  20% {
+    transform: translateY(0);
+  }
+  27% {
+    transform: translateY(-1px);
+  }
+}
+
+/* A cartridge you can tap, hovered: underlined in the label's own ink rather
+   than recolored. Not on touch screens, where hover sticks after a tap. */
+@media (hover: hover) {
+  .cart:hover .letter {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  .cart[aria-selected='true']:hover .letter {
+    text-decoration: none;
+  }
+}
+
+.hintTouch {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .reel {
+    --track-h: clamp(140px, 24vh, 190px);
+    width: 100%;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .track {
+    width: 100%;
+    /* Wide enough that the neighbors peek in beside the middle cartridge and
+       the next ones are off screen. */
+    --pitch: clamp(124px, 36vw, 200px);
+    --art-w: min(136px, 30vw, calc((var(--track-h) - 26px) / 1.125));
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .item {
+    --bump: 0;
+    left: 50%;
+    transform-origin: center center;
+    transform: translate(calc(-50% + var(--d) * var(--pitch)), -50%)
+      scale(var(--s));
+  }
+
+  .cart {
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .label {
+    font-size: 10px;
+  }
+
+  .blurb,
+  .hintKeys {
+    display: none;
+  }
+
+  .hintTouch {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artBox,
+  .dock {
+    transition: none;
+  }
+
+  .cart[aria-selected='true'] .letter {
+    animation: none;
+  }
+}

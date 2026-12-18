@@ -26,7 +26,7 @@ export const REVERSE_BOOT_STORAGE_KEY = "gba-reverse-boot";
 
 /**
  * A hand-tuned tileable fractal-noise grain + soft radial vignette. Its
- * semantic colors read as warm paper in light mode and a cool GBC-bezel
+ * semantic colors read as warm paper in light mode and a neutral grey GBC-bezel
  * screen in dark mode. The boot intro and every in-product route share it
  * so the screen-on handoff remains visually continuous.
  */

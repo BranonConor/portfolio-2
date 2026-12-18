@@ -17,7 +17,7 @@ const Page = () => {
           title="Building thesis.social 💫"
           subtitle="An AI-assisted knowledge platform where research happens through conversation"
           date="March 2026"
-          category="Side Projects"
+          category="AI"
         />
       }
       setHasPassword={setHasPassword}

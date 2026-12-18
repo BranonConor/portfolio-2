@@ -1,0 +1,217 @@
+/* Keyframes, timings and stepping below are copied from the HappyMachines
+   site's hero ("obsidian-ascii-*"), where these glyph clusters sit around the
+   face's eyes. Here they are cropped into the corners of a card. */
+
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  --scale: 10px;
+}
+
+.crop {
+  position: absolute;
+  display: block;
+  width: calc(var(--w) * var(--scale));
+  height: calc(var(--h) * var(--scale));
+  overflow: hidden;
+  opacity: 0.75;
+  /* Fades out toward the middle of the card so the corner never competes with
+     the face or the text. */
+  -webkit-mask-image: radial-gradient(
+    circle at var(--corner),
+    #000 18%,
+    transparent 78%
+  );
+  mask-image: radial-gradient(circle at var(--corner), #000 18%, transparent 78%);
+}
+
+/* Sparkles are already sparse, so they keep their full strength. */
+.sparse {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.tl {
+  top: 0;
+  left: 0;
+  --corner: 0 0;
+}
+
+.tr {
+  top: 0;
+  right: 0;
+  --corner: 100% 0;
+}
+
+.bl {
+  bottom: 0;
+  left: 0;
+  --corner: 0 100%;
+}
+
+.br {
+  right: 0;
+  bottom: 0;
+  --corner: 100% 100%;
+}
+
+.cell {
+  fill: #f8f3e5;
+  font-weight: 500;
+  text-anchor: middle;
+  dominant-baseline: central;
+  opacity: var(--cell-opacity);
+  shape-rendering: crispEdges;
+}
+
+.crawl {
+  animation: ascii-crawl 1.15s steps(3, end) infinite alternate;
+}
+
+/* Each glyph batch is a ring of sparkles, so scaling it about its own center
+   is the same as scaling the whole burst. */
+.sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ascii-sparkle 1.45s steps(4, end) infinite;
+}
+
+.phase0 {
+  animation: tear-bead 1.75s steps(4, end) infinite;
+  animation-delay: var(--cell-delay);
+}
+
+.phase1 {
+  animation: tear-stream 1.75s steps(5, end) infinite;
+  animation-delay: calc(var(--cell-delay) - 0.24s);
+}
+
+.phase2 {
+  animation: tear-drop 1.75s steps(6, end) infinite;
+  animation-delay: calc(var(--cell-delay) - 0.48s);
+}
+
+/* Only runs while the card is on screen and the tab is visible. */
+.layer[data-active='false'] * {
+  animation-play-state: paused !important;
+}
+
+/* On the stacked phone layout the face sits top left and the text runs to the
+   card's other edges, so only the free top-right corner keeps its glyphs. The
+   very corner holds the external-link icon, so the glyphs step left of it. */
+@media (max-width: 559px) {
+  .layer {
+    --scale: 8px;
+  }
+
+  .tl,
+  .bl,
+  .br {
+    display: none;
+  }
+
+  .tr {
+    right: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer * {
+    animation: none !important;
+  }
+}
+
+@keyframes ascii-crawl {
+  0% {
+    transform: translate(0, 0);
+  }
+
+  50% {
+    transform: translate(0.42px, -0.18px);
+  }
+
+  100% {
+    transform: translate(-0.24px, 0.22px);
+  }
+}
+
+@keyframes ascii-sparkle {
+  0%,
+  100% {
+    opacity: calc(var(--cell-opacity) * 0.16);
+    transform: scale(0.72);
+  }
+
+  38% {
+    opacity: var(--cell-opacity);
+    transform: scale(1.12);
+  }
+
+  62% {
+    opacity: calc(var(--cell-opacity) * 0.45);
+    transform: translate(0.4px, -0.3px);
+  }
+}
+
+@keyframes tear-bead {
+  0%,
+  100% {
+    opacity: calc(var(--cell-opacity) * 0.35);
+    transform: translateY(0);
+  }
+
+  28%,
+  62% {
+    opacity: var(--cell-opacity);
+    transform: translateY(0.55px);
+  }
+}
+
+@keyframes tear-stream {
+  0%,
+  14% {
+    opacity: 0;
+    transform: translateY(-0.5px);
+  }
+
+  34% {
+    opacity: var(--cell-opacity);
+    transform: translateY(0.6px);
+  }
+
+  72% {
+    opacity: calc(var(--cell-opacity) * 0.62);
+    transform: translate(0.28px, 3.2px);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-0.2px, 5px);
+  }
+}
+
+@keyframes tear-drop {
+  0%,
+  32% {
+    opacity: 0;
+    transform: translateY(-1px);
+  }
+
+  48% {
+    opacity: var(--cell-opacity);
+    transform: translateY(1px);
+  }
+
+  78% {
+    opacity: calc(var(--cell-opacity) * 0.55);
+    transform: translate(0.35px, 6px);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-0.3px, 9px);
+  }
+}

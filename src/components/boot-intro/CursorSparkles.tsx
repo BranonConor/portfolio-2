@@ -2,25 +2,16 @@
 
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from "react";
 import { Box } from "@chakra-ui/react";
+import {
+  SPARKLE_KEYFRAMES,
+  spawnSparkle,
+  trailDrift,
+  type SparkleOptions,
+} from "./sparkles";
 
 // Minimum time between spawned pixels while the pointer is moving — keeps
 // the trail readable as distinct chunky squares rather than a smear.
 const SPAWN_INTERVAL_MS = 45;
-const PARTICLE_LIFETIME_MS = 550;
-const PIXEL_SIZE = 4; // px — chunky, matching the 8-bit cursor's block size
-const PIXEL_COLORS = [
-  "#D50A9C",
-  "#711CF9",
-  "#ABCD37",
-  "#FCD737",
-  "#0590B5",
-  "#E10438",
-  "#EE8102",
-];
-
-function randomPixelColor() {
-  return PIXEL_COLORS[Math.floor(Math.random() * PIXEL_COLORS.length)];
-}
 
 export type CursorSparklesHandle = {
   burstAround: (bounds: {
@@ -42,44 +33,10 @@ export const CursorSparkles = forwardRef<CursorSparklesHandle>(
   function CursorSparkles(_, ref) {
     const layerRef = useRef<HTMLDivElement>(null);
 
-    const spawnParticle = useCallback(
-      ({
-        x,
-        y,
-        dx,
-        dy,
-        size = PIXEL_SIZE,
-        lifetime = PARTICLE_LIFETIME_MS,
-      }: {
-        x: number;
-        y: number;
-        dx: number;
-        dy: number;
-        size?: number;
-        lifetime?: number;
-      }) => {
-        const layer = layerRef.current;
-        if (!layer) return;
-
-        const particle = document.createElement("div");
-        particle.style.position = "fixed";
-        particle.style.left = `${x}px`;
-        particle.style.top = `${y}px`;
-        particle.style.width = `${size}px`;
-        particle.style.height = `${size}px`;
-        particle.style.background = randomPixelColor();
-        particle.style.pointerEvents = "none";
-        particle.style.setProperty("--dx", `${dx}px`);
-        particle.style.setProperty("--dy", `${dy}px`);
-        particle.style.animation = `boot-cursor-sparkle ${lifetime}ms steps(6, end) forwards`;
-
-        const remove = () => particle.remove();
-        particle.addEventListener("animationend", remove);
-        window.setTimeout(remove, lifetime + 200);
-        layer.appendChild(particle);
-      },
-      [],
-    );
+    const spawnParticle = useCallback((options: SparkleOptions) => {
+      const layer = layerRef.current;
+      if (layer) spawnSparkle(layer, options);
+    }, []);
 
     useImperativeHandle(
       ref,
@@ -130,9 +87,7 @@ export const CursorSparkles = forwardRef<CursorSparklesHandle>(
         if (now - lastSpawn < SPAWN_INTERVAL_MS) return;
         lastSpawn = now;
 
-        const dx = (Math.random() - 0.5) * 26;
-        const dy = -10 - Math.random() * 18;
-        spawnParticle({ x: event.clientX, y: event.clientY, dx, dy });
+        spawnParticle({ x: event.clientX, y: event.clientY, ...trailDrift() });
       };
 
       window.addEventListener("pointermove", handlePointerMove);
@@ -153,18 +108,7 @@ export const CursorSparkles = forwardRef<CursorSparklesHandle>(
           zIndex={3}
           aria-hidden="true"
         />
-        <style>{`
-          @keyframes boot-cursor-sparkle {
-            0% {
-              transform: translate(-50%, -50%) scale(1);
-              opacity: 0.9;
-            }
-            100% {
-              transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2);
-              opacity: 0;
-            }
-          }
-        `}</style>
+        <style>{SPARKLE_KEYFRAMES}</style>
       </>
     );
   },

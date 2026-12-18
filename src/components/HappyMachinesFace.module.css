@@ -1,0 +1,63 @@
+.face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* All three marks are the HappyMachines hero's solid ivory, so the chevron eye
+   matches the dash and the star. */
+.face path {
+  fill: #f8f3e5;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Keyframes and the star's timing below are copied from the HappyMachines site
+   footer ("Follow the work.") so the face behaves like the original. The
+   chevron blinks a little more often than the original's 5.2s. */
+.face[data-idle-active='true'] .star {
+  animation: star-idle 6.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.face[data-idle-active='true'] .greater {
+  animation: chevron-blink 3.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.face[data-paused='true'] .star,
+.face[data-paused='true'] .greater {
+  animation-play-state: paused !important;
+}
+
+@keyframes star-idle {
+  0%,
+  24%,
+  38%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  35% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes chevron-blink {
+  0%,
+  71%,
+  74%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  72.5% {
+    transform: scaleY(0.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star,
+  .greater {
+    animation: none !important;
+  }
+}

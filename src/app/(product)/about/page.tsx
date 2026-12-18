@@ -14,6 +14,8 @@ import { PageHeading } from "@/components/PageHeading";
 import { RetroCard } from "@/components/RetroCard";
 import { SectionHeading } from "@/components/SectionHeading";
 import { TopLevelListItem } from "@/components/TopLevelListItem";
+import { ProjectAvatar } from "@/components/ProjectAvatar";
+import { LiveDot } from "@/components/LiveDot";
 import { HoverArrow, HOVER_ARROW_SHIFT } from "@/components/HoverArrow";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
@@ -111,31 +113,6 @@ const SparkleIcon = () => (
   </svg>
 );
 
-const PencilIcon = () => (
-  <svg
-    width="13"
-    height="13"
-    viewBox="0 0 24 24"
-    fill="none"
-    aria-hidden="true"
-  >
-    <path
-      d="M4 20h4l10-10-4-4L4 16v4z"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M14 6l4 4"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
 const RoleRow = ({
   role,
 }: {
@@ -144,45 +121,37 @@ const RoleRow = ({
     role: string;
     period: string;
     logo: string;
+    logoBg: string;
     logoAlt?: string;
     logoSize?: string;
     current?: boolean;
   };
 }) => (
   <Flex gap={3} alignItems="flex-start" paddingX={3}>
-    <Box
-      width="32px"
-      height="32px"
-      minWidth="32px"
-      borderRadius="6px"
-      border="2px solid"
-      borderColor="brand.border"
-      bg="brand.surface"
-      display="flex"
-      alignItems="center"
-      justifyContent="center"
-      overflow="hidden"
+    <ProjectAvatar
+      icon={role.logo}
+      iconBg={role.logoBg}
+      iconSize={role.logoSize}
+      alt={role.logoAlt || role.company}
+    />
+    {/* The live dot is pinned to the row's right edge, so it sits in the same
+        place whether the title fits on one line or wraps. */}
+    <Flex
+      flex={1}
+      minWidth={0}
+      alignItems="flex-start"
+      justifyContent="space-between"
+      gap={3}
     >
-      <Image
-        src={role.logo}
-        alt={role.logoAlt || role.company}
-        width={role.logoSize || "18px"}
-        height={role.logoSize || "18px"}
-        objectFit="contain"
-        borderRadius="3px"
-      />
-    </Box>
-    <Box>
-      <Flex alignItems="center" gap={2} mb={0.5}>
-        <Text textStyle="listTitle">
+      <Box minWidth={0}>
+        <Text textStyle="listTitle" mb={0.5}>
           {role.role} @ {role.company}
         </Text>
-        {role.current && (
-          <Box width="6px" height="6px" borderRadius="full" bg="#22c55e" flexShrink={0} />
-        )}
-      </Flex>
-      <Text textStyle="listMeta">{role.period}</Text>
-    </Box>
+        <Text textStyle="listMeta">{role.period}</Text>
+      </Box>
+      {/* Centers the dot on the title's first line (13px type, 1.5 line height). */}
+      {role.current && <LiveDot mt="6.75px" />}
+    </Flex>
   </Flex>
 );
 
@@ -247,12 +216,14 @@ export default function About() {
             <Button
               variant="secondary"
               as={Link}
-              href="/blog"
+              href="/engagements"
               size="sm"
               gap={2}
             >
-              <PencilIcon />
-              <Box as="span">Visit blog</Box>
+              <Box as="span" aria-hidden="true" fontSize="14px" lineHeight={1}>
+                🎤
+              </Box>
+              <Box as="span">Hear me yap</Box>
             </Button>
           </Flex>
         </RetroCard>
